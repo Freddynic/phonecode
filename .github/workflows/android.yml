@@ -171,6 +171,9 @@ jobs:
               | grep -E '^phonecode_.*\.zip$' | grep -vxF "$ZIP" \
               | while read -r old; do gh release delete-asset android-latest "$old" --yes; done
             gh release edit android-latest --title "$TITLE" --notes-file notas.md
+            # A etiqueta da página acompanha a versão publicada (e não prende envios antigos).
+            git tag -f android-latest "$GITHUB_SHA"
+            git push -f origin refs/tags/android-latest
           else
             gh release create android-latest PhoneCode.apk PhoneCodeLittle.apk "$ZIP" \
               --title "$TITLE" --notes-file notas.md --latest=false
