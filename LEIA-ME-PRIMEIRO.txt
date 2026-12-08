@@ -1,0 +1,105 @@
+PHONECÓDE — COMO INSTALAR (Linux Mint)
+======================================
+
+O que é: um programa que deixa você controlar o Codex do seu computador
+pelo celular.
+
+ANTES DE COMEÇAR
+- O computador com Linux Mint, ligado e conectado à internet.
+- O celular e o computador na mesma rede Wi-Fi.
+- Uma conta da OpenAI (a mesma do ChatGPT) para entrar no Codex.
+  Não tem o Codex instalado? Sem problema: o PhoneCóde ajuda com isso depois.
+
+
+INSTALAR (3 passos)
+
+1. Se você baixou um arquivo .zip: clique com o botão direito nele e
+   escolha "Extrair aqui".
+
+2. Abra a pasta "phonecode_project" que apareceu.
+
+3. Clique com o botão direito num espaço vazio dentro da pasta e escolha
+   "Abrir no terminal". Na janela que abrir, digite exatamente o texto
+   abaixo e aperte Enter:
+
+       bash install.sh
+
+   Espere terminar (de 1 a 3 minutos). Se o Linux pedir uma senha, digite
+   a senha do seu usuário e aperte Enter. A senha não aparece na tela
+   enquanto você digita: isso é normal.
+
+   Outro jeito: clique duas vezes no arquivo INSTALAR.sh e escolha
+   "Executar no terminal".
+
+IMPORTANTE: não coloque "sudo" na frente do comando. O instalador pede
+a senha sozinho, só quando precisa.
+
+
+DEPOIS DE INSTALAR
+
+1. Abra "PhoneCóde" no menu de aplicativos do Linux
+   (ou, no terminal, digite: phonecode).
+2. Aponte a câmera do celular para o QR Code que aparecer.
+3. Siga o assistente que abrir no celular.
+
+
+CONECTAR O CELULAR (só na primeira vez)
+
+O celular e o computador precisam estar na mesma rede Wi-Fi. Use o Chrome.
+
+CAMINHO RÁPIDO (cerca de 1 minuto, indicado para a rede da sua casa)
+  1. Aponte a câmera do celular para o QR Code da tela do computador.
+  2. O navegador vai avisar "Sua conexão não é particular". Toque em
+     "Avançado" e depois em "Continuar".
+  3. Escolha um nome para o celular e toque em "Conectar este celular".
+  O aviso aparece porque o PhoneCóde usa um certificado criado no seu
+  próprio computador. A conexão é criptografada, mas o celular não
+  consegue confirmar que está falando com o seu computador. Por isso, use
+  este caminho só na sua casa, nunca em Wi-Fi público. O aviso pode voltar
+  de tempos em tempos: é só repetir o passo 2.
+
+CAMINHO SEGURO (cerca de 5 minutos, o aviso nunca mais aparece)
+  No computador, na tela do QR Code, clique em "Configurar HTTPS / instalar
+  certificado (primeiro acesso)". Leia o QR Code dessa página com o celular
+  e siga os passos. Ela explica tudo, inclusive onde fica a opção
+  "Instalar certificado" nas configurações do Android.
+
+Deixe a janela do PhoneCóde aberta no computador enquanto usar o app.
+
+
+SE ALGO DER ERRADO
+
+- O instalador mostra no final o motivo, em português.
+- Os detalhes técnicos ficam neste arquivo:
+      ~/.local/share/phonecode/install.log
+  Envie o conteúdo dele para quem está te ajudando.
+- Erros comuns:
+  * "não conectado à internet": confira a conexão e rode de novo.
+  * "não use sudo nem root": feche o terminal, abra outro e rode sem sudo.
+
+
+SE O PHONECÓDE NÃO RESPONDER COMO ESPERADO
+
+Abra o terminal e digite:
+
+    phonecode doctor --live
+
+Ele testa o Codex de verdade (gasta um pouquinho do seu limite, e pergunta antes)
+e mostra o erro original se algo falhar. O resultado também é salvo em:
+      ~/chatgpt-local/doctor-report.txt
+Envie esse arquivo para quem estiver ajudando você.
+
+
+PARA ATUALIZAR PARA UMA VERSÃO NOVA
+
+Extraia a versão nova e rode "bash install.sh" de novo na pasta dela.
+Suas conversas e configurações ficam guardadas e são mantidas.
+
+
+PARA REMOVER
+
+Na pasta do PhoneCóde, abra o terminal e digite:
+
+    bash uninstall.sh
+
+Isso remove o programa e mantém seus dados e conversas.

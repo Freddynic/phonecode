@@ -1,0 +1,177 @@
+name: Compilar o app Android
+
+# Roda sozinho a cada alteração no projeto e também quando você toca em "Run workflow".
+# Publica na página de Releases os dois arquivos do PhoneCóde: o app (APK) e o programa do computador (zip).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Se duas compilações começarem juntas, só a mais nova continua (evita publicar arquivos misturados).
+concurrency:
+  group: compilar-phonecode
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Aceitar as licenças do Android SDK (já instalado no servidor do GitHub)
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Conferir a senha de assinatura (segredo ANDROID_SIGNING_PASSWORD)
+        env:
+          PHONECODE_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$PHONECODE_SIGNING_PASSWORD" ]; then
+            echo "::error title=Falta a senha de assinatura::Crie o segredo ANDROID_SIGNING_PASSWORD em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if [ ${#PHONECODE_SIGNING_PASSWORD} -lt 20 ]; then
+            echo "::error title=Senha curta demais::A senha de assinatura precisa ter pelo menos 20 caracteres."
+            exit 1
+          fi
+          if printf '%s' "$PHONECODE_SIGNING_PASSWORD" | LC_ALL=C grep -q '[^ -~]'; then
+            echo "::error title=Senha com acento::Use na senha só letras sem acento, números, espaços e sinais comuns (sem ç, á, ã...). O Java não aceita acentos aqui."
+            exit 1
+          fi
+
+      - name: Preparar a chave de assinatura (segredo ANDROID_KEYSTORE_BASE64)
+        env:
+          PHONECODE_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          # A chave fica só nos segredos do GitHub, nunca no repositório.
+          KEY=android/app/phonecode-release.p12
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error title=Falta a chave de assinatura::Crie o segredo ANDROID_KEYSTORE_BASE64."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEY"
+          keytool -list -storetype PKCS12 -keystore "$KEY" -alias phonecode \
+            -storepass:env PHONECODE_SIGNING_PASSWORD > /dev/null \
+            || { echo "::error title=Senha errada::A senha em ANDROID_SIGNING_PASSWORD não abre a chave de assinatura."; exit 1; }
+          echo "Chave de assinatura pronta."
+
+      - name: Conferir o núcleo do app (Java puro) contra certificados reais
+        run: |
+          python3 -m pip install --quiet qrcode
+          python3 -m unittest tests.test_android_core -v
+          python3 -m unittest tests.test_http_server.HttpServerTests.test_android_http_client_talks_to_the_real_server_with_the_pinned_ca -v
+
+      - name: Baixar o modelo de voz do HeyPhone (Vosk, português pequeno, Apache 2.0)
+        run: |
+          curl -sSfL -o modelo.zip https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip
+          mkdir -p modelo && unzip -q modelo.zip -d modelo
+          # A pasta de dentro do zip é a que tem o arquivo final.mdl.
+          SRC=$(dirname "$(find modelo -name final.mdl | head -1)")
+          case "$SRC" in */am) SRC=$(dirname "$SRC");; esac
+          echo "Modelo em: $SRC"; ls -R "$SRC" | head -40
+          DEST=android/app/src/full/assets/model-pt
+          mkdir -p "$DEST"
+          cp -r "$SRC"/. "$DEST"/
+          python3 scripts/prepare_heyphone_model.py "$DEST"
+
+      - name: Teste rápido do HeyPhone com voz sintética (só informativo)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq espeak-ng sox > /dev/null
+          python3 -m pip install --quiet vosk
+          for frase in "rei fone" "ei fone" "hey phone"; do
+            espeak-ng -v pt-br -w voz.wav "$frase"
+            sox voz.wav -r 16000 -c 1 -b 16 voz16.wav
+            python3 - "$frase" <<'PY'
+          import json, sys, wave
+          from vosk import Model, KaldiRecognizer, SetLogLevel
+          SetLogLevel(-1)
+          phrases = open("android/app/src/full/assets/model-pt/heyphone.txt").read().split("\n")
+          grammar = json.dumps([p for p in phrases if p] + ["[unk]"])
+          rec = KaldiRecognizer(Model("android/app/src/full/assets/model-pt"), 16000, grammar)
+          w = wave.open("voz16.wav")
+          while True:
+              data = w.readframes(4000)
+              if not data:
+                  break
+              rec.AcceptWaveform(data)
+          print(f"falado: {sys.argv[1]!r} -> entendido: {json.loads(rec.FinalResult())['text']!r}")
+          PY
+          done
+
+      - name: Compilar os APKs (PhoneCode e PhoneCodeLittle)
+        env:
+          PHONECODE_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+        run: gradle -p android assembleFullRelease assembleLittleRelease -PappVersionCode=$(( ${{ github.run_number }} + 1000 )) --stacktrace
+
+      - name: Preparar os arquivos do app
+        run: |
+          cp android/app/build/outputs/apk/full/release/app-full-release.apk PhoneCode.apk
+          cp android/app/build/outputs/apk/little/release/app-little-release.apk PhoneCodeLittle.apk
+          ls -lh PhoneCode.apk PhoneCodeLittle.apk
+
+      - name: Montar o zip do computador
+        run: |
+          VERSION=$(python3 -c "import re; print(re.search(r'__version__ = \"([^\"]+)\"', open('codphone/__init__.py').read()).group(1))")
+          ZIP="phonecode_${VERSION}.zip"
+          # Mesmo conteúdo do repositório, numa pasta phonecode_project/.
+          git archive --format=zip --prefix=phonecode_project/ -o "$ZIP" HEAD -- . ':(exclude)android/app/phonecode-release.p12'
+          unzip -l "$ZIP" > conteudo-do-zip.txt
+          grep -q "phonecode_project/LEIA-ME-PRIMEIRO.txt" conteudo-do-zip.txt
+          if grep -q "phonecode-release.p12" conteudo-do-zip.txt; then echo "::error::A chave de assinatura entrou no zip."; exit 1; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhoneCode-arquivos
+          path: |
+            PhoneCode.apk
+            PhoneCodeLittle.apk
+            ${{ env.ZIP }}
+
+      - name: Publicar na página de Releases (link fixo)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notas.md <<NOTAS
+          ## PhoneCóde ${VERSION}
+
+          Arquivos:
+
+          - **${ZIP}**: o programa do **computador** (Linux). Extraia e siga o arquivo \`LEIA-ME-PRIMEIRO.txt\` que está dentro.
+          - **PhoneCode.apk**: o app do **celular** (Android 10 ou mais novo), com visual animado e o HeyPhone.
+          - **PhoneCodeLittle.apk**: versão leve do app, para celulares mais simples.
+
+          Depois, abra o PhoneCóde no computador e escaneie o QR Code com o app.
+
+          Licença: PolyForm Noncommercial 1.0.0 (uso gratuito, não comercial). Compilado automaticamente a partir do commit ${GITHUB_SHA::7}.
+          NOTAS
+          TITLE="PhoneCóde ${VERSION} (compilação ${{ github.run_number }})"
+          # Atualiza a página existente em vez de apagar e recriar: assim ela nunca some
+          # (o botão "Atualizar o PhoneCóde" dos computadores consulta essa página).
+          if gh release view android-latest > /dev/null 2>&1; then
+            gh release upload android-latest PhoneCode.apk PhoneCodeLittle.apk "$ZIP" --clobber
+            gh release view android-latest --json assets -q '.assets[].name' \
+              | grep -E '^phonecode_.*\.zip$' | grep -vxF "$ZIP" \
+              | while read -r old; do gh release delete-asset android-latest "$old" --yes; done
+            gh release edit android-latest --title "$TITLE" --notes-file notas.md
+          else
+            gh release create android-latest PhoneCode.apk PhoneCodeLittle.apk "$ZIP" \
+              --title "$TITLE" --notes-file notas.md --latest=false
+          fi

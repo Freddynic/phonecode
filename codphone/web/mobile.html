@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light"><meta name="theme-color" content="#10131b">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PhoneCóde"><title>PhoneCóde</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark;background:#10131b;color:#edf0f7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;background:radial-gradient(ellipse at top,#20283a 0,#10131b 55%)}
+main{width:min(920px,100%);height:100vh;height:100dvh;min-height:420px;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(12px + env(safe-area-inset-bottom,0px));gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px;border-bottom:1px solid #30394b;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-title{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.app-version{font-size:.6rem;color:#8998b2;font-weight:600;line-height:1;white-space:nowrap}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#5479f5,#8359d9);color:white;font-size:.78rem;font-weight:800;letter-spacing:-.04em;box-shadow:0 5px 18px #4c63ca40}
+h1{font-size:1.12rem;line-height:1.1;letter-spacing:-.025em;margin:0;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:7px}
+.state{font-size:.78rem;color:#aab5ca;padding:6px 9px;border:1px solid #3c465b;border-radius:999px;white-space:nowrap}
+.state.ok{color:#9ce6c0;border-color:#326b52;background:#173428}
+.small-btn{font-size:.78rem;padding:7px 10px;background:#202838;border:1px solid #3c465b;border-radius:9px;color:#dce4f4}
+#messages{flex:1;min-height:0;display:flex;flex-direction:column;gap:11px;overflow:auto;padding:8px 2px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:14px;padding:11px 14px;max-width:88%;line-height:1.45;font-size:.96rem}
+.user{align-self:flex-end;background:#3156c7;color:white;border:1px solid #4c70e1}
+.assistant{align-self:flex-start;background:#202838;border:1px solid #354157}
+.error{align-self:stretch;max-width:100%;background:#3b2025;color:#ffd4d8;border:1px solid #743c46}
+#statusBar{display:flex;align-items:center;gap:8px;min-height:30px;flex-shrink:0}
+#status{flex:1;min-width:0;color:#aab5ca;font-size:.8rem;padding-left:3px;line-height:1.35}
+.state.warn{color:#f3d18c;border-color:#725a2d;background:#332b1c}
+.state.offline{color:#ffc5c9;border-color:#75404a;background:#382127}
+.state.expired{color:#ffd8a8;border-color:#78572f;background:#352a1d}
+.reconnect-btn{font-size:.74rem;padding:6px 9px;background:#202838;border:1px solid #52627d;border-radius:8px;color:#e2e9f5;flex-shrink:0}
+.reconnect-btn[hidden]{display:none}
+.scan-btn{background:#4568e8;border-color:#6480f1;color:#fff}
+.msg.partial{border-style:dashed;border-color:#8a7548;color:#e6dfcd}
+.error-detail{max-height:180px;overflow:auto;margin:8px 0 0;padding:9px;border:1px solid #74434b;border-radius:8px;background:#27191e;color:#ffdfe2;white-space:pre-wrap;overflow-wrap:anywhere;font: .76rem ui-monospace,SFMono-Regular,monospace}
+.metrics-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%;min-width:0;flex-shrink:0}
+.metrics-row[hidden]{display:none}
+.metric-btn{position:static;z-index:auto;width:25px;height:25px;flex:0 0 25px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#202838;border:1px solid #65718a;color:#dce4f4;font-size:.78rem;font-weight:800}
+.metric-btn[hidden]{display:none}
+.metrics-inline{display:flex;flex:1 1 auto;min-width:0;gap:10px;flex-wrap:wrap;align-items:center;font-size:.76rem;color:#c5d0e1;padding:2px 0;background:transparent;border:0;box-shadow:none}
+.metrics-inline span{min-width:0;overflow-wrap:anywhere}
+.metrics-inline[hidden]{display:none}
+form#chatForm{display:flex;gap:8px;align-items:flex-end;padding:10px 0 2px;border-top:1px solid #30394b;flex-shrink:0}
+textarea,button{font:inherit;border-radius:10px;border:1px solid #3c465b;padding:10px 12px;background:#1b2230;color:#f6f7fb}
+textarea{resize:none;min-height:52px;max-height:160px;flex:1;width:100%;line-height:1.4}
+textarea:focus{outline:2px solid #5877ed;outline-offset:1px}
+button{cursor:pointer;background:#4568e8;border-color:#4568e8;font-weight:650;white-space:nowrap;padding:10px 13px}
+button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
+#send{min-width:82px;height:52px}
+.voice-btn{width:52px;min-width:52px;height:52px;padding:0;display:grid;place-items:center;background:#252e42;border-color:#3c465b;color:#dfe6f5}
+.voice-btn[hidden]{display:none}
+.voice-btn.listening{background:#a3364a;border-color:#a3364a;color:#fff}
+html[data-theme="light"] .voice-btn:not(.listening){background:#e6ebf4;border-color:#cfd7e4;color:#25324a}
+@media(prefers-color-scheme:light){html[data-theme="system"] .voice-btn:not(.listening){background:#e6ebf4;border-color:#cfd7e4;color:#25324a}}
+.panel{flex-shrink:0;border:1px solid #354157;background:#182131;border-radius:14px;padding:12px;max-height:36vh;overflow:auto}
+.panel[hidden]{display:none}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;font-weight:700}
+.muted{font-size:.8rem;color:#aab5ca;line-height:1.45}
+.approval-card,.device-card{background:#202838;border:1px solid #3b4961;border-radius:11px;padding:11px;margin-top:8px}
+.approval-card h3,.device-card h3{font-size:.92rem;margin:0 0 6px}
+.approval-card p,.device-card p{font-size:.82rem;line-height:1.4;color:#c0cada;margin:5px 0;overflow-wrap:anywhere}
+.approval-pre{background:#0f1724;border:1px solid #364258;border-radius:8px;padding:9px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;font: .78rem ui-monospace,SFMono-Regular,monospace;color:#e6edf7;margin:7px 0}
+.approval-warning{color:#f5ce82!important}
+.card-actions{display:flex;gap:8px;margin-top:9px}
+.card-actions button{flex:1;font-size:.82rem;padding:9px}
+.deny{background:#38252c;border-color:#70404a;color:#ffd4d8}
+.device-card{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.device-info{min-width:0}
+.device-info p{overflow-wrap:anywhere}
+.current-tag{font-size:.72rem;color:#9ce6c0}
+.revoke{background:#38252c;border-color:#70404a;font-size:.78rem;padding:7px 9px}
+.scanner-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:#080b12ed;backdrop-filter:blur(8px)}
+.scanner-overlay[hidden]{display:none}
+.scanner-dialog{width:min(520px,100%);max-height:92dvh;overflow:auto;background:#1b2230;border:1px solid #45536d;border-radius:18px;padding:16px;box-shadow:0 20px 70px #0009}
+.scanner-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.scanner-head h2{font-size:1.05rem;margin:0}
+.scanner-video-wrap{position:relative;width:100%;margin-top:12px;border-radius:13px;overflow:hidden;background:#090d14;aspect-ratio:4/3;display:grid;place-items:center}
+.scanner-video-wrap video{width:100%;height:100%;object-fit:cover}
+.scanner-frame{position:absolute;inset:16% 16%;border:3px solid #78a0ff;border-radius:16px;box-shadow:0 0 0 999px #0005;pointer-events:none}
+.scanner-hint{font-size:.86rem;line-height:1.45;color:#c5d0e1;min-height:40px;margin:10px 0}
+.scanner-name{width:100%;font:inherit;color:#f6f7fb;background:#111827;border:1px solid #3c465b;border-radius:10px;padding:10px 12px}
+.scanner-actions{display:flex;gap:8px}
+.scanner-actions button{flex:1}
+@media(max-width:560px){.scanner-dialog{padding:13px}.scanner-video-wrap{aspect-ratio:3/4;max-height:50dvh}.scanner-frame{inset:20% 12%}main{padding:calc(10px + env(safe-area-inset-top,0px)) 11px calc(9px + env(safe-area-inset-bottom,0px));gap:7px}header{padding-bottom:9px}.brand{gap:7px}.app-version{font-size:.58rem}.brand-mark{width:30px;height:30px;border-radius:9px}h1{font-size:1rem}.header-actions{gap:5px}.state{font-size:.7rem;padding:5px 7px}.small-btn{font-size:.72rem;padding:6px 7px}.msg{max-width:95%;font-size:.92rem;padding:10px 12px}form#chatForm{gap:7px;padding-top:8px}textarea{font-size:.94rem;padding:10px;min-height:50px}#send{height:50px;min-width:66px;padding:9px 10px;font-size:.88rem}.panel{max-height:42vh;padding:9px}.card-actions{flex-direction:column}.metrics-row{gap:7px}.metrics-inline{font-size:.71rem;gap:7px}}
+/* Preferências visuais locais do navegador */
+.settings-content{display:grid;gap:9px}
+.settings-field{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.86rem;color:#e3e9f4}
+.settings-field select{min-width:145px;font:inherit;color:#f6f7fb;background:#111827;border:1px solid #46536b;border-radius:9px;padding:8px 10px}
+.settings-check{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #30394b;color:#e3e9f4}
+.settings-check span{display:grid;gap:2px}
+.settings-check strong{font-size:.86rem}
+.settings-check small{font-size:.74rem;color:#aab5ca;line-height:1.35}
+.settings-check input{width:19px;height:19px;accent-color:#5877ed;flex:0 0 auto}
+.about-block{margin-top:11px;padding-top:10px;border-top:1px solid #30394b}
+.about-block>strong{font-size:.9rem}
+.about-block p{margin:5px 0 8px}
+.about-links{display:flex;flex-wrap:wrap;gap:8px 14px}
+.about-links a{font-size:.8rem;color:#a9c0ff;text-decoration:underline;text-underline-offset:3px}
+.settings-note{margin:9px 0 0;font-size:.72rem}
+.settings-panel{max-height:68vh}
+.admin-block{margin-top:12px;padding-top:12px;border-top:1px solid #30394b;display:grid;gap:9px}
+.admin-block>strong{font-size:.92rem}
+.admin-summary{display:grid;gap:6px}
+.admin-line{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;font-size:.78rem;line-height:1.4}
+.admin-line span{color:#aab5ca}
+.admin-line strong{font-weight:600;text-align:right;overflow-wrap:anywhere;max-width:68%}
+.admin-input{width:100%;font:inherit;color:#f6f7fb;background:#111827;border:1px solid #46536b;border-radius:9px;padding:10px 11px}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-actions button{flex:1;min-width:125px;font-size:.8rem;padding:9px}
+.admin-note{font-size:.74rem;color:#aab5ca;line-height:1.4;margin:0}
+.admin-note.error{color:#ffd4d8;background:transparent;border:0;padding:0}
+.admin-device-link{display:inline-block;color:#a9c0ff;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.admin-message{font-size:.8rem;line-height:1.4;color:#9ce6c0;overflow-wrap:anywhere}
+.admin-message.error{color:#ffd4d8;background:transparent;border:0;padding:0}
+.system-checks{display:grid;gap:7px}
+.system-check{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:start;padding:8px 9px;border:1px solid #30394b;border-radius:9px;background:#111827}
+.system-check-copy{min-width:0;display:grid;gap:3px}
+.system-check-copy strong{font-size:.78rem}
+.system-check-copy small{font-size:.71rem;line-height:1.35;color:#aab5ca;overflow-wrap:anywhere}
+.system-check-status{font-size:.68rem;font-weight:750;white-space:nowrap;padding:3px 6px;border-radius:99px;background:#263146;color:#c6d2e5}
+.system-check-status.ok{background:#173428;color:#9ce6c0}
+.system-check-status.missing,.system-check-status.error{background:#382127;color:#ffc5c9}
+.system-check-status.warning,.system-check-status.unknown{background:#332b1c;color:#f3d18c}
+html[data-theme="light"] .system-check{background:#f7f9fc;border-color:#d5deea}
+html[data-theme="light"] .system-check-copy small{color:#687790}
+.directory-picker{border:1px solid #3c465b;background:#111827;border-radius:10px;padding:9px;display:grid;gap:8px}
+.directory-roots,.directory-list{display:grid;gap:6px}
+.directory-roots{grid-template-columns:repeat(2,minmax(0,1fr))}
+.directory-item{display:flex;align-items:center;gap:8px;text-align:left;width:100%;background:#202838;border-color:#3c465b;font-weight:500;white-space:normal;overflow-wrap:anywhere;font-size:.8rem;padding:8px 10px}
+.directory-item .folder-path{font-size:.69rem;color:#aab5ca}
+.directory-current{font-size:.74rem;color:#aab5ca;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;line-height:1.7}
+.directory-current .crumb-label{margin-right:3px}
+.directory-current .crumb{font:inherit;font-size:.76rem;padding:2px 7px;border-radius:7px;background:#202838;border:1px solid #3c465b;color:#dce4f4;font-weight:600;white-space:normal}
+.directory-current .crumb.here{background:#30436b;border-color:#7792d9;color:#fff}
+.directory-current .crumb-sep{color:#6f7d96}
+.directory-item .dir-arrow{margin-left:auto;color:#96a6c1;font-size:1.05rem;line-height:1}
+.directory-item{min-height:44px}.directory-item[hidden]{display:none}
+#directoryChoose{width:100%;white-space:normal}
+html[data-theme="light"] .directory-current .crumb{background:#f1f4fa;border-color:#cbd4e2;color:#25334b}
+html[data-theme="light"] .directory-current .crumb.here{background:#dfe8ff;border-color:#8fa5e8;color:#1f3a9a}
+.admin-danger{background:#38252c;border-color:#70404a;color:#ffd4d8}
+.admin-field{display:grid;gap:5px;font-size:.82rem;color:#e3e9f4}
+.admin-field small{font-size:.72rem;color:#aab5ca;line-height:1.35}
+html[data-compact="true"] main{gap:6px}
+html[data-compact="true"] #messages{gap:7px;padding-top:4px}
+html[data-compact="true"] .msg{padding:8px 10px;font-size:.9rem}
+html[data-compact="true"] .panel{padding:8px}
+html[data-compact="true"] form#chatForm{padding-top:6px}
+html[data-compact="true"] header{padding-bottom:7px}
+.admin-card{border:1px solid #354157;background:#151d2b;border-radius:12px;padding:0;display:grid;gap:0;overflow:hidden}
+.admin-disclosure.admin-card-head{display:flex;align-items:center;gap:12px;min-width:0;width:100%;min-height:56px;padding:12px 14px;margin:0;text-align:left;white-space:normal;background:transparent;border:0;border-radius:0;color:inherit;font-weight:400;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.admin-disclosure.admin-card-head:active{background:#202a3d}
+.admin-disclosure.admin-card-head:focus-visible{outline:2px solid #7792d9;outline-offset:-2px}
+.admin-card-copy{min-width:0;flex:1;display:block}
+.admin-card-copy strong{display:block;font-size:.88rem;font-weight:700}
+.admin-card-sub{display:block;font-size:.75rem;line-height:1.35;color:#aab5ca;margin-top:3px}
+.admin-chevron{flex:0 0 auto;width:22px;text-align:center;color:#96a6c1;font-size:1.05rem;line-height:1}
+.admin-chevron::before{content:"\25BE"}
+.admin-disclosure[aria-expanded="true"] .admin-chevron::before{content:"\25B4"}
+.admin-card:has(>.admin-disclosure[aria-expanded="true"]){border-color:#4a5f93}
+.admin-card-body{border-top:1px solid #30394b;margin:0 14px;padding:11px 0 14px;display:grid;gap:9px}
+.admin-card-body[hidden]{display:none}
+.admin-card-body .admin-summary{gap:7px}
+.admin-card-body .admin-note{font-size:.73rem}
+.onboarding-overlay{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:#080b12ed;backdrop-filter:blur(8px)}
+.onboarding-overlay[hidden]{display:none}
+.onboarding-dialog{width:min(520px,100%);max-height:min(88dvh,760px);overflow:auto;background:#1b2230;border:1px solid #45536d;border-radius:20px;padding:18px;box-shadow:0 20px 70px #0009}
+.onboarding-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.onboarding-kicker{font-size:.65rem;letter-spacing:.12em;color:#a9c0ff;font-weight:800}
+.onboarding-top h2{font-size:1.15rem;margin:4px 0 0}
+.onboarding-progress{display:grid;gap:6px;margin:15px 0;color:#aab5ca;font-size:.7rem}
+.onboarding-progress-track{height:5px;border-radius:99px;background:#30394b;overflow:hidden}
+.onboarding-progress-track div{height:100%;width:25%;background:#6684ef;transition:width .18s ease}
+.onboarding-pages{min-height:245px}
+.onboarding-page h3{font-size:1.02rem;margin:10px 0 7px}
+.onboarding-page p{font-size:.85rem;line-height:1.5;color:#c1cada;margin:7px 0}
+.onboarding-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#5479f5,#8359d9);font-weight:850;margin:8px 0 12px}
+.onboarding-tip,.onboarding-status,.onboarding-workspace{border:1px solid #3c4961;background:#151d2b;border-radius:11px;padding:11px;margin-top:12px;display:grid;gap:5px}
+.onboarding-tip strong,.onboarding-workspace span{font-size:.78rem;color:#e9eef8}
+.onboarding-tip span,.onboarding-workspace strong{font-size:.78rem;line-height:1.45;color:#b8c5d9;overflow-wrap:anywhere}
+.onboarding-status{font-size:.82rem;line-height:1.45;color:#b8c5d9}
+.onboarding-status.ok{border-color:#326b52;background:#173428;color:#bdebd0}
+.onboarding-status.warn{border-color:#725a2d;background:#332b1c;color:#f3d18c}
+.onboarding-secondary{margin-top:10px;font-size:.78rem;padding:8px 11px}
+.onboarding-help{font-size:.73rem!important;color:#9eabc1!important}
+.onboarding-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #30394b;padding-top:13px;margin-top:10px}
+.onboarding-footer button{min-width:100px}
+.onboarding-footer button[hidden]{display:none}
+html[data-theme="light"] .admin-card{background:#fff;border-color:#d5deea}
+html[data-theme="light"] .admin-card-body{border-color:#d5dce8}
+html[data-theme="light"] .admin-card-sub{color:#687790}
+html[data-theme="light"] .admin-disclosure.admin-card-head:active{background:#eef2f8}
+html[data-theme="light"] .admin-disclosure.admin-card-head{background:transparent;color:#25334b}
+html[data-theme="light"] .onboarding-dialog{background:#fff;border-color:#d4ddeb;color:#182235}
+html[data-theme="light"] .onboarding-page p{color:#53627a}
+html[data-theme="light"] .onboarding-tip,html[data-theme="light"] .onboarding-status,html[data-theme="light"] .onboarding-workspace{background:#f5f7fb;border-color:#d5deea}
+html[data-theme="light"] .onboarding-tip strong,html[data-theme="light"] .onboarding-workspace span{color:#25334b}
+html[data-theme="light"] .onboarding-tip span,html[data-theme="light"] .onboarding-workspace strong{color:#53627a}
+html[data-theme="light"] .onboarding-help{color:#687790!important}
+html[data-theme="light"] .onboarding-footer{border-color:#d5dce8}
+html[data-animations="false"] *,html[data-animations="false"] *::before,html[data-animations="false"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-theme="light"]{color-scheme:light;background:#eef2f8;color:#182235}
+html[data-theme="light"] body{background:radial-gradient(ellipse at top,#fff 0,#eef2f8 65%)}
+html[data-theme="light"] header,html[data-theme="light"] form#chatForm{border-color:#d5dce8}
+html[data-theme="light"] .app-version{color:#66758d}
+html[data-theme="light"] .state{color:#53627a;border-color:#c4cede;background:#f7f9fc}
+html[data-theme="light"] .state.ok{color:#17663d;border-color:#a9d7bd;background:#e5f5eb}
+html[data-theme="light"] .state.warn{color:#805b11;border-color:#e7d39b;background:#fff7df}
+html[data-theme="light"] .state.offline{color:#9b2835;border-color:#e7b5bc;background:#fff0f1}
+html[data-theme="light"] .state.expired{color:#8b5515;border-color:#e7c99f;background:#fff5e7}
+html[data-theme="light"] .small-btn,html[data-theme="light"] .reconnect-btn,html[data-theme="light"] .metric-btn{background:#fff;border-color:#cbd4e2;color:#25334b}
+html[data-theme="light"] #status,html[data-theme="light"] .metrics-inline,html[data-theme="light"] .muted{color:#5a6880}
+html[data-theme="light"] .msg.assistant{background:#fff;border-color:#d8e0ec;color:#1d293d}
+html[data-theme="light"] .panel{background:#f8faff;border-color:#d4ddeb}
+html[data-theme="light"] .approval-card,html[data-theme="light"] .device-card{background:#fff;border-color:#d5deea}
+html[data-theme="light"] .approval-card p,html[data-theme="light"] .device-card p{color:#4e5d75}
+html[data-theme="light"] .approval-pre{background:#eef2f8;border-color:#d1d9e6;color:#1c2b40}
+html[data-theme="light"] textarea{background:#fff;border-color:#cbd4e2;color:#182235}
+html[data-theme="light"] .settings-field,html[data-theme="light"] .settings-check{color:#25334b}
+html[data-theme="light"] .settings-check{border-color:#d5dce8}
+html[data-theme="light"] .settings-check small{color:#687790}
+html[data-theme="light"] .about-block{border-color:#d5dce8}
+html[data-theme="light"] .about-links a{color:#3155b8}
+html[data-theme="light"] .settings-field select{background:#fff;border-color:#cbd4e2;color:#182235}
+html[data-theme="light"] .scanner-dialog{background:#fff;border-color:#d4ddeb;color:#182235}
+html[data-theme="light"] .scanner-hint{color:#53627a}
+html[data-theme="light"] .scanner-name{background:#fff;border-color:#cbd4e2;color:#182235}
+@media(max-width:420px){header{flex-wrap:wrap}.header-actions{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}.header-actions .small-btn{font-size:.68rem;padding:5px 6px}.header-actions .state{font-size:.66rem;padding:5px 6px}}
+@media(prefers-color-scheme:light){html[data-theme="system"]{color-scheme:light;background:#eef2f8;color:#182235}html[data-theme="system"] body{background:radial-gradient(ellipse at top,#fff 0,#eef2f8 65%)}html[data-theme="system"] header,html[data-theme="system"] form#chatForm{border-color:#d5dce8}html[data-theme="system"] .app-version{color:#66758d}html[data-theme="system"] .state{color:#53627a;border-color:#c4cede;background:#f7f9fc}html[data-theme="system"] .state.ok{color:#17663d;border-color:#a9d7bd;background:#e5f5eb}html[data-theme="system"] .state.warn{color:#805b11;border-color:#e7d39b;background:#fff7df}html[data-theme="system"] .state.offline{color:#9b2835;border-color:#e7b5bc;background:#fff0f1}html[data-theme="system"] .state.expired{color:#8b5515;border-color:#e7c99f;background:#fff5e7}html[data-theme="system"] .small-btn,html[data-theme="system"] .reconnect-btn,html[data-theme="system"] .metric-btn{background:#fff;border-color:#cbd4e2;color:#25334b}html[data-theme="system"] #status,html[data-theme="system"] .metrics-inline,html[data-theme="system"] .muted{color:#5a6880}html[data-theme="system"] .msg.assistant{background:#fff;border-color:#d8e0ec;color:#1d293d}html[data-theme="system"] .panel{background:#f8faff;border-color:#d4ddeb}html[data-theme="system"] .approval-card,html[data-theme="system"] .device-card{background:#fff;border-color:#d5deea}html[data-theme="system"] .approval-card p,html[data-theme="system"] .device-card p{color:#4e5d75}html[data-theme="system"] .approval-pre{background:#eef2f8;border-color:#d1d9e6;color:#1c2b40}html[data-theme="system"] textarea{background:#fff;border-color:#cbd4e2;color:#182235}html[data-theme="system"] .settings-field,html[data-theme="system"] .settings-check{color:#25334b}html[data-theme="system"] .settings-check{border-color:#d5dce8}html[data-theme="system"] .settings-check small{color:#687790}html[data-theme="system"] .about-block{border-color:#d5dce8}html[data-theme="system"] .about-links a{color:#3155b8}html[data-theme="system"] .settings-field select{background:#fff;border-color:#cbd4e2;color:#182235}html[data-theme="system"] .scanner-dialog{background:#fff;border-color:#d4ddeb;color:#182235}html[data-theme="system"] .scanner-hint{color:#53627a}html[data-theme="system"] .scanner-name{background:#fff;border-color:#cbd4e2;color:#182235}}
+.end-option strong{display:block;font-size:.88rem}
+.end-option p{margin:5px 0 10px;color:#aab5ca;font-size:.78rem;line-height:1.4}
+.end-option .admin-message{margin:8px 0 0}
+.end-option .admin-danger,.end-option .end-session-btn{width:100%;white-space:normal}
+.end-option-final{margin-top:4px;padding-top:14px;border-top:1px solid #30394b}
+html[data-theme="light"] .end-option p{color:#687790}
+html[data-theme="light"] .end-option-final{border-color:#d5dce8}
+.end-session-btn{width:100%;background:#7c2d3b;border-color:#a34b5a;color:#fff;white-space:normal}
+.end-session-btn:disabled{opacity:.55}
+@media(prefers-color-scheme:light){html[data-theme="system"] .system-check{background:#f7f9fc;border-color:#d5deea}html[data-theme="system"] .system-check-copy small{color:#687790}html[data-theme="system"] .directory-current .crumb{background:#f1f4fa;border-color:#cbd4e2;color:#25334b}html[data-theme="system"] .directory-current .crumb.here{background:#dfe8ff;border-color:#8fa5e8;color:#1f3a9a}html[data-theme="system"] .admin-card{background:#fff;border-color:#d5deea}html[data-theme="system"] .admin-card-body{border-color:#d5dce8}html[data-theme="system"] .admin-card-sub{color:#687790}html[data-theme="system"] .admin-disclosure.admin-card-head:active{background:#eef2f8}html[data-theme="system"] .admin-disclosure.admin-card-head{background:transparent;color:#25334b}html[data-theme="system"] .onboarding-dialog{background:#fff;border-color:#d4ddeb;color:#182235}html[data-theme="system"] .onboarding-page p{color:#53627a}html[data-theme="system"] .onboarding-tip,html[data-theme="system"] .onboarding-status,html[data-theme="system"] .onboarding-workspace{background:#f5f7fb;border-color:#d5deea}html[data-theme="system"] .onboarding-tip strong,html[data-theme="system"] .onboarding-workspace span{color:#25334b}html[data-theme="system"] .onboarding-tip span,html[data-theme="system"] .onboarding-workspace strong{color:#53627a}html[data-theme="system"] .onboarding-help{color:#687790!important}html[data-theme="system"] .onboarding-footer{border-color:#d5dce8}html[data-theme="system"] .end-option p{color:#687790}html[data-theme="system"] .end-option-final{border-color:#d5dce8}}
+
+.admin-message:empty{display:none}
+.ws-current{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;background:#111827;border:1px solid #3c465b}
+.ws-icon{font-size:1.6rem;flex:0 0 auto}
+.ws-text{min-width:0;flex:1;display:block}
+.ws-text strong{display:block;font-size:.95rem}
+.ws-text span{display:block;font-size:.72rem;color:#96a6c1;overflow-wrap:anywhere;margin-top:2px}
+.ws-notice{margin:0;background:#332b1c;border:1px solid #725a2d;color:#f3d18c;font-size:.76rem;line-height:1.45;border-radius:10px;padding:9px 11px}
+.ws-notice[hidden]{display:none}
+.ws-notice.error{background:#38252c;border-color:#70404a;color:#ffd4d8}
+.ws-picker{display:grid;gap:9px;border:1px solid #3c465b;background:#111827;border-radius:11px;padding:10px}
+.ws-picker[hidden]{display:none}
+.ws-list{max-height:42vh;overflow:auto}
+.ws-picker-actions{display:flex;gap:8px}
+.ws-picker-actions #directoryChoose{flex:1}
+#workspaceChange{width:100%}
+#workspaceChange[hidden]{display:none}
+.link-btn{background:none;border:0;padding:6px 2px;color:#a9c0ff;font-weight:600;text-decoration:underline;font-size:.78rem;justify-self:start}
+.link-btn[hidden]{display:none}
+html[data-theme="light"] .ws-current,html[data-theme="light"] .ws-picker{background:#f5f7fb;border-color:#d5deea}
+html[data-theme="light"] .ws-text span{color:#687790}
+html[data-theme="light"] .ws-notice{background:#fff4dc;border-color:#e3c27a;color:#7a5200}
+html[data-theme="light"] .ws-notice.error{background:#ffe8eb;border-color:#e3a3ad;color:#8a1f2e}
+html[data-theme="light"] .link-btn{color:#3956c9}
+@media(prefers-color-scheme:light){html[data-theme="system"] .ws-current,html[data-theme="system"] .ws-picker{background:#f5f7fb;border-color:#d5deea}html[data-theme="system"] .ws-text span{color:#687790}html[data-theme="system"] .ws-notice{background:#fff4dc;border-color:#e3c27a;color:#7a5200}html[data-theme="system"] .ws-notice.error{background:#ffe8eb;border-color:#e3a3ad;color:#8a1f2e}html[data-theme="system"] .link-btn{color:#3956c9}}
+</style></head><body><main>
+<header><div class="brand"><span class="brand-mark">PC</span><div class="brand-title"><h1>PhoneCóde</h1><span class="app-version">v{{APP_VERSION}}</span></div></div><div class="header-actions"><button id="settingsToggle" class="small-btn" type="button" aria-controls="settingsPanel" aria-expanded="false">Ajustes</button><button id="devicesToggle" class="small-btn" type="button" aria-controls="devicesPanel" aria-expanded="false">Dispositivos</button><span id="connection" class="state" role="status" aria-live="polite">Verificando</span></div></header>
+<section id="devicesPanel" class="panel" hidden><div class="panel-title"><span>Dispositivos autorizados</span><button id="devicesClose" class="small-btn" type="button">Fechar</button></div><div id="devicesList" class="muted">Carregando...</div><p class="muted">Desconectar ou revogar um dispositivo remove somente o acesso daquele aparelho. O histórico da conversa permanece no computador.</p></section>
+<section id="settingsPanel" class="panel settings-panel" hidden aria-labelledby="settingsTitle">
+  <div class="panel-title"><span id="settingsTitle">Configurações</span><button id="settingsClose" class="small-btn" type="button">Fechar</button></div>
+  <div class="settings-content">
+    <label class="settings-field" for="settingsTheme"><span>Tema</span><select id="settingsTheme"><option value="system">Automático</option><option value="dark">Escuro</option><option value="light">Claro</option></select></label>
+    <label class="settings-check"><span><strong>Interface compacta</strong><small>Reduz espaçamentos para mostrar mais conteúdo.</small></span><input id="settingsCompact" type="checkbox"></label>
+    <label class="settings-check"><span><strong>Animações</strong><small>Ativa ou reduz efeitos de movimento na interface.</small></span><input id="settingsAnimations" type="checkbox" checked></label>
+  </div>
+  <div class="admin-block" id="serverAdmin">
+    <div class="panel-title"><strong>Administração do computador</strong><button id="adminRefresh" class="small-btn" type="button">Atualizar</button></div>
+    <p class="admin-note">Toque em uma opção para abrir. O servidor continua sendo iniciado manualmente no Linux.</p>
+
+    <section class="admin-card" id="adminDependenciesCard">
+      <button class="admin-disclosure admin-card-head" type="button" aria-controls="adminDependenciesBody" aria-expanded="false"><span class="admin-card-copy"><strong>Saúde e dependências Linux</strong><span class="admin-card-sub" id="systemDiagnosticsPreview">Verifique os requisitos e prepare apenas o que estiver ausente.</span></span><span class="admin-chevron" aria-hidden="true"></span></button>
+      <div class="admin-card-body" id="adminDependenciesBody" hidden>
+        <p id="systemDiagnosticsSummary" class="admin-note" role="status" aria-live="polite">Consultando o sistema Linux...</p>
+        <div id="systemDiagnosticsList" class="system-checks"></div>
+        <div class="admin-actions"><button id="systemDiagnosticsRefresh" class="small-btn" type="button">Verificar novamente</button><button id="systemPrepareButton" type="button" hidden>Preparar dependências</button></div>
+        <p id="systemPreparationMessage" class="admin-message" role="status" aria-live="polite"></p>
+        <p class="admin-note">A preparação instala somente pacotes obrigatórios ausentes, usando o gerenciador reconhecido da distribuição. O celular nunca pede sua senha de administrador. Para preparar pelo celular, execute <code>sudo -v</code> no mesmo terminal/SSH <strong>antes</strong> de iniciar <code>phonecode --headless</code>. Mantenha a sessão aberta. Se a autorização expirar, encerre e reinicie o PhoneCóde após renovar o sudo. Como alternativa, use <code>phonecode prepare-system</code> no terminal para autorizar interativamente.</p>
+      </div>
+    </section>
+
+    <section class="admin-card" id="adminDiagnosticsCard">
+      <button class="admin-disclosure admin-card-head" type="button" aria-controls="adminDiagnosticsBody" aria-expanded="false"><span class="admin-card-copy"><strong>Diagnóstico do computador</strong><span class="admin-card-sub" id="adminDiagnosticsPreview">Resumo do Linux, recursos e agente ativo.</span></span><span class="admin-chevron" aria-hidden="true"></span></button>
+      <div class="admin-card-body" id="adminDiagnosticsBody" hidden><div id="adminOverview" class="admin-summary" aria-live="polite"><p class="muted">Carregando informações do computador...</p></div></div>
+    </section>
+
+    <section class="admin-card" id="adminCodexSetupCard">
+      <button class="admin-disclosure admin-card-head" type="button" aria-controls="adminCodexSetupBody" aria-expanded="false"><span class="admin-card-copy"><strong>Preparar agente Codex</strong><span class="admin-card-sub">Instale ou conecte o agente neste computador.</span></span><span class="admin-chevron" aria-hidden="true"></span></button>
+      <div class="admin-card-body" id="adminCodexSetupBody" hidden>
+        <p id="codexSetupStatus" class="admin-note" role="status" aria-live="polite">Consultando instalação e autenticação...</p>
+        <div class="admin-actions">
+          <button id="codexSetupRefresh" class="small-btn" type="button">Verificar novamente</button>
+          <button id="codexInstallButton" type="button" hidden>Instalar Codex</button>
+          <button id="codexLoginButton" type="button" hidden>Conectar conta ChatGPT</button>
+          <button id="codexLoginCancelButton" class="small-btn admin-danger" type="button" hidden>Cancelar autenticação</button>
+        </div>
+        <div id="codexDeviceAuthPanel" class="directory-picker" hidden>
+          <strong>Conectar conta ChatGPT</strong>
+          <p class="admin-note">Abra a página oficial e informe o código abaixo. O código é temporário, pessoal e expira em até 15 minutos.</p>
+          <a id="codexDeviceAuthLink" class="admin-device-link" href="https://auth.openai.com/codex/device" target="_blank" rel="noopener noreferrer">Abrir página oficial de autorização</a>
+          <label class="admin-field" for="codexDeviceAuthCode">Código de uso único</label>
+          <input id="codexDeviceAuthCode" class="admin-input" type="text" readonly autocomplete="off" spellcheck="false">
+          <div class="admin-actions"><button id="codexCodeCopy" class="small-btn" type="button">Copiar código</button></div>
+          <p class="admin-note">Não compartilhe o código. Ele só deve ser usado na página oficial após você iniciar esta etapa no PhoneCóde.</p>
+        </div>
+        <p id="codexSetupMessage" class="admin-message" role="status" aria-live="polite"></p>
+        <p class="admin-note">A instalação baixa o instalador oficial do Codex e executa como seu usuário Linux, sem sudo. A autenticação por código é beta e pode precisar ser habilitada em ChatGPT → Configurações → Segurança. Se o Codex já estiver autenticado, nenhum código será gerado porque ele não é necessário. O PhoneCóde não inicia outro login por cima de uma sessão válida: o comando oficial de login pode limpar a credencial anterior antes de concluir a nova autenticação.</p>
+      </div>
+    </section>
+
+    <section class="admin-card" id="adminWorkspaceCard">
+      <button class="admin-disclosure admin-card-head" type="button" aria-controls="adminWorkspaceBody" aria-expanded="false"><span class="admin-card-copy"><strong>Pasta de trabalho</strong><span class="admin-card-sub" id="workspaceSub">Escolha onde o agente poderá trabalhar.</span></span><span class="admin-chevron" aria-hidden="true"></span></button>
+      <div class="admin-card-body" id="adminWorkspaceBody" hidden>
+        <div class="ws-current"><span class="ws-icon" aria-hidden="true">📁</span><span class="ws-text"><strong id="workspaceName">…</strong><span id="workspacePathText"></span></span></div>
+        <p id="workspaceNotice" class="ws-notice" hidden></p>
+        <button id="workspaceChange" type="button">Trocar pasta</button>
+        <div id="workspacePicker" class="ws-picker" hidden>
+          <div id="directoryCurrent" class="directory-current"></div>
+          <div id="directoryList" class="directory-list ws-list"></div>
+          <p id="directoryHint" class="admin-note" hidden></p>
+          <p class="admin-note">Ao usar uma pasta, o Codex passa a trabalhar nela agora, com a conversa própria dessa pasta.</p>
+          <div class="ws-picker-actions"><button id="directoryChoose" type="button" disabled>Usar esta pasta</button><button id="directoryCancel" class="small-btn" type="button">Cancelar</button></div>
+        </div>
+        <button id="workspaceReset" class="link-btn" type="button" hidden>Voltar para a pasta padrão</button>
+        <p id="workspaceMessage" class="admin-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="admin-card" id="adminServerCard">
+      <button class="admin-disclosure admin-card-head" type="button" aria-controls="adminServerBody" aria-expanded="false"><span class="admin-card-copy"><strong>Encerrar</strong><span class="admin-card-sub">Pare o servidor ou apague a conversa e saia.</span></span><span class="admin-chevron" aria-hidden="true"></span></button>
+      <div class="admin-card-body" id="adminServerBody" hidden>
+        <div class="end-option">
+          <strong>Encerrar o servidor</strong>
+          <p>Desliga só o PhoneCóde; o Linux e os dispositivos pareados são preservados. Para usar de novo, inicie pelo terminal ou SSH com <code>phonecode --headless</code>.</p>
+          <button id="serverShutdown" class="admin-danger" type="button">Encerrar servidor PhoneCóde</button>
+          <p id="serverMessage" class="admin-message" role="status" aria-live="polite"></p>
+        </div>
+        <div class="end-option end-option-final">
+          <strong>Encerrar definitivamente</strong>
+          <p>Apaga a conversa local, pede ao agente a exclusão da conversa e desconecta todos os dispositivos. Fechar a página ou perder a rede não apaga o histórico.</p>
+          <button id="endConversation" class="end-session-btn" type="button">Encerrar sessão e apagar conversa</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="appNotifyBlock" class="about-block" hidden><strong>Avisos no celular</strong>
+    <p class="muted">O app avisa quando o Codex terminar uma tarefa, pedir sua autorização ou der erro, mesmo com o app fechado. Para isso ele mantém uma notificação fixa que mostra se o celular está conectado ao computador e usa um pouco de bateria. Os avisos não mostram o conteúdo da conversa.</p>
+    <p id="appNotifyState" class="muted" role="status"></p>
+    <button id="appNotifyToggle" class="small-btn" type="button">Ativar avisos</button>
+    <button id="appNotifyBattery" class="small-btn" type="button" hidden>Evitar que o Android pause os avisos</button>
+  </div>
+  <div id="agentBlock" class="about-block"><strong>Agente</strong>
+    <p class="muted">Quem responde às suas mensagens: Codex ou Claude. A conversa na tela continua; cada agente guarda o próprio contexto.</p>
+    <div id="agentChoices"></div>
+    <p id="agentState" class="muted" role="status"></p>
+  </div>
+  <div id="updateBlock" class="about-block"><strong>Atualizar o PhoneCóde</strong>
+    <p class="muted">O computador baixa a versão nova do GitHub, instala e reinicia sozinho. A conversa e o pareamento continuam.</p>
+    <p id="updateState" class="muted" role="status"></p>
+    <button id="updateCheck" class="small-btn" type="button">Procurar atualização</button>
+    <button id="updateApply" class="small-btn" type="button" hidden>Atualizar agora</button>
+  </div>
+  <div class="about-block"><strong>Sobre o PhoneCóde</strong><p class="muted">Versão v{{APP_VERSION}} · Interface independente para controlar agentes no computador.</p><button id="onboardingRestart" class="small-btn" type="button">Rever assistente inicial</button><div class="about-links"><a href="/terms" target="_blank" rel="noopener">Termos de uso</a><a href="/privacy" target="_blank" rel="noopener">Privacidade</a><a href="/license" target="_blank" rel="noopener">Licença do projeto</a></div></div>
+  <p class="muted settings-note" id="installTip"><strong>Tela cheia, sem o endereço:</strong> no menu do navegador (⋮), toque em “Instalar app” ou “Adicionar à tela inicial” e abra o PhoneCóde pelo ícone.</p>
+  <p class="muted settings-note">Essas preferências visuais ficam somente neste navegador. Elas não alteram configurações do Codex nem são enviadas ao computador.</p>
+</section>
+<section id="approvalsPanel" class="panel" hidden aria-live="polite"><div class="panel-title"><span>Solicitações de aprovação</span><span class="muted">Aguardando sua decisão</span></div><div id="approvalsList"></div></section>
+<section id="messages" aria-live="polite" aria-label="Conversa com o Codex"></section><div id="statusBar"><div id="status" role="status" aria-live="polite"></div><button id="scanQr" class="reconnect-btn scan-btn" type="button" hidden>Escanear novo QR</button><button id="reconnect" class="reconnect-btn" type="button" hidden>Tentar novamente</button></div><div id="metricsRow" class="metrics-row" hidden><div id="metricsPanel" class="metrics-inline" hidden aria-live="polite"></div><button id="metricsToggle" class="metric-btn" type="button" aria-label="Mostrar métricas da última resposta" title="Mostrar métricas" aria-expanded="false" hidden>!</button></div>
+<form id="chatForm"><textarea id="message" placeholder="O que você quer que o Codex faça?" maxlength="8000" required aria-label="Instrução para o Codex"></textarea><button id="voiceBtn" class="voice-btn" type="button" hidden aria-label="Falar a mensagem" title="Falar a mensagem"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button><button id="send" type="submit" disabled>Enviar</button></form>
+</main>
+<div id="firstAccessOverlay" class="onboarding-overlay" hidden>
+  <section class="onboarding-dialog" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle" aria-describedby="onboardingDescription">
+    <div class="onboarding-top"><div><span class="onboarding-kicker">CONFIGURAÇÃO INICIAL</span><h2 id="onboardingTitle">Bem-vindo ao PhoneCóde</h2></div><button id="onboardingSkip" class="small-btn" type="button">Pular</button></div>
+    <div class="onboarding-progress"><span id="onboardingProgressText">Etapa 1 de 3</span><div class="onboarding-progress-track"><div id="onboardingProgressBar"></div></div></div>
+    <div class="onboarding-pages">
+      <section class="onboarding-page" data-onboarding-step="0">
+        <div class="onboarding-icon">CP</div>
+        <h3>Seu computador, no celular</h3>
+        <p id="onboardingDescription">O PhoneCóde conecta este celular ao computador Linux para você conversar com agentes de IA, acompanhar tarefas e aprovar operações.</p>
+        <div class="onboarding-tip"><strong>Uma coisa importante</strong><span>O computador precisa estar ligado e o PhoneCóde iniciado pelo próprio Linux. Ele não liga o computador nem inicia sozinho com o sistema.</span></div>
+      </section>
+      <section class="onboarding-page" data-onboarding-step="1" hidden>
+        <h3>Vamos conferir a conexão</h3>
+        <p>O servidor e o agente ficam no computador. O celular é o controle remoto.</p>
+        <div id="onboardingAgentStatus" class="onboarding-status" role="status" aria-live="polite">Verificando o computador...</div>
+        <div class="admin-actions"><button id="onboardingCheckAgain" class="small-btn onboarding-secondary" type="button">Verificar novamente</button><button id="onboardingPrepareCodex" type="button">Preparar Codex pelo celular</button></div>
+        <p class="onboarding-help">Você pode instalar o Codex e iniciar a autenticação pelo celular. A autenticação por código é beta e pode precisar ser ativada em ChatGPT → Configurações → Segurança. O servidor continua sendo iniciado manualmente no Linux.</p>
+      </section>
+      <section class="onboarding-page" data-onboarding-step="2" hidden>
+        <h3>Onde seus projetos ficam?</h3>
+        <p>O agente trabalha dentro de uma pasta escolhida no computador. Isso ajuda a manter o trabalho organizado e limita o acesso aos arquivos.</p>
+        <div class="onboarding-workspace"><span>Pasta em uso</span><strong id="onboardingWorkspace">Carregando...</strong></div>
+        <button id="onboardingChooseWorkspace" class="small-btn onboarding-secondary" type="button">Escolher outra pasta</button>
+        <p class="onboarding-help">Você também pode manter a pasta atual e alterar isso depois em Ajustes.</p>
+      </section>
+    </div>
+    <div class="onboarding-footer"><button id="onboardingBack" class="small-btn" type="button" hidden>Voltar</button><span></span><button id="onboardingNext" type="button">Continuar</button></div>
+  </section>
+</div>
+<div id="scannerOverlay" class="scanner-overlay" hidden>
+  <section class="scanner-dialog" role="dialog" aria-modal="true" aria-labelledby="scannerTitle">
+    <div class="scanner-head"><h2 id="scannerTitle">Reconectar celular</h2><button id="scannerClose" class="small-btn" type="button">Fechar</button></div>
+    <p class="muted">Aponte a câmera para o novo QR Code exibido no computador.</p>
+    <div class="scanner-video-wrap"><video id="qrVideo" autoplay playsinline muted></video><div class="scanner-frame" aria-hidden="true"></div></div>
+    <p id="scannerHint" class="scanner-hint" role="status" aria-live="polite">A câmera será ativada após sua autorização.</p>
+    <label class="muted" for="pairDeviceName">Nome deste aparelho no computador</label>
+    <input id="pairDeviceName" class="scanner-name" maxlength="48" value="Meu celular" autocomplete="off">
+    <div class="scanner-actions"><button id="scannerRetry" class="small-btn" type="button" hidden>Reabrir câmera</button><button id="scannerCancel" class="small-btn" type="button">Cancelar</button></div>
+  </section>
+</div>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+let connected = false;
+let codexAvailable = false;
+let approvalSignature = "";
+let sending = false;
+let conversationLoaded = false;
+let conversationRevision = -1;
+let checkingConnection = false;
+let connectionTimer = null;
+let reconnectAttempts = 0;
+let approvalsTimer = null;
+let scannerStream = null;
+let scannerDetector = null;
+let scannerActive = false;
+let scannerBusy = false;
+let scannerTimer = null;
+
+const RECONNECT_DELAYS = [2000, 4000, 8000, 15000, 30000];
+const HEALTH_CHECK_VISIBLE_MS = 12000;
+const HEALTH_CHECK_HIDDEN_MS = 30000;
+
+class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+function node(tag, cls, text) {
+  const element = document.createElement(tag);
+  if (cls) element.className = cls;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+const UI_PREFERENCES_KEY = "ycp_ui_preferences_v1";
+const FIRST_ACCESS_KEY = "codphone_first_access_v1";
+let firstAccessShown = false;
+let firstAccessStep = 0;
+let firstAccessOverview = null;
+const DEFAULT_UI_PREFERENCES = Object.freeze({ theme: "system", compact: false, animations: true });
+let uiPreferences = { ...DEFAULT_UI_PREFERENCES };
+
+function loadUiPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(UI_PREFERENCES_KEY) || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+      uiPreferences = {
+        theme: ["system", "dark", "light"].includes(saved.theme) ? saved.theme : "system",
+        compact: saved.compact === true,
+        animations: saved.animations !== false
+      };
+    }
+  } catch (_) {
+    uiPreferences = { ...DEFAULT_UI_PREFERENCES };
+  }
+}
+
+function applyUiPreferences() {
+  const root = document.documentElement;
+  root.dataset.theme = uiPreferences.theme;
+  root.dataset.compact = String(uiPreferences.compact);
+  root.dataset.animations = String(uiPreferences.animations);
+  $("settingsTheme").value = uiPreferences.theme;
+  $("settingsCompact").checked = uiPreferences.compact;
+  $("settingsAnimations").checked = uiPreferences.animations;
+}
+
+function saveUiPreferences() {
+  try {
+    localStorage.setItem(UI_PREFERENCES_KEY, JSON.stringify(uiPreferences));
+  } catch (_) {
+    // If browser storage is disabled, preferences remain active until this page closes.
+  }
+  applyUiPreferences();
+}
+
+loadUiPreferences();
+
+function addMessage(text, kind = "assistant") {
+  const element = node("div", "msg " + kind, text);
+  $("messages").appendChild(element);
+  element.scrollIntoView({ behavior: "smooth", block: "end" });
+  return element;
+}
+
+async function restoreConversation(force = false) {
+  if (!connected || sending) return false;
+  const data = await api("/api/conversation");
+  const revision = Number(data.revision ?? 0);
+  if (!force && conversationLoaded && revision === conversationRevision) return false;
+
+  const draft = $("message").value;
+  const messages = Array.isArray(data.messages) ? data.messages : [];
+  $("messages").replaceChildren();
+  for (const item of messages) {
+    if (!item || !["user", "assistant"].includes(item.role) || typeof item.text !== "string") continue;
+    const bubble = addMessage(item.text, item.role === "user" ? "user" : "assistant");
+    if (item.status === "partial") {
+      bubble.classList.add("partial");
+      bubble.append(node("span", "muted", "Resposta parcial — a conexão foi interrompida."));
+    }
+  }
+  $("message").value = draft;
+  resizeComposer();
+  conversationLoaded = true;
+  conversationRevision = revision;
+  return true;
+}
+
+function updateComposer() {
+  // Keep the draft editable while offline; only sending requires a healthy session.
+  $("message").disabled = false;
+  $("send").disabled = !connected || !codexAvailable || sending || !$("message").value.trim();
+}
+
+function setConnectionState(state, label, message) {
+  const indicator = $("connection");
+  indicator.textContent = label;
+  indicator.classList.remove("ok", "warn", "offline", "expired");
+  if (state === "connected") indicator.classList.add("ok");
+  if (state === "checking") indicator.classList.add("warn");
+  if (state === "offline" || state === "unavailable") indicator.classList.add("offline");
+  if (state === "expired") indicator.classList.add("expired");
+
+  const reconnect = $("reconnect");
+  const scanQr = $("scanQr");
+  scanQr.hidden = state !== "expired";
+  reconnect.hidden = state === "connected" || state === "checking" || state === "expired";
+  reconnect.textContent = "Tentar novamente";
+  reconnect.setAttribute("aria-label", reconnect.textContent);
+  if (message !== undefined) $("status").textContent = message;
+}
+
+let agentLabel = "Codex";
+function renderAgentChoices(list) {
+  const box = $("agentChoices");
+  if (!box || !list.length) return;
+  box.replaceChildren();
+  for (const agent of list) {
+    const button = node("button", "small-btn", agent.active ? `${agent.name} · em uso` : `Usar ${agent.name}`);
+    button.type = "button";
+    button.disabled = Boolean(agent.active);
+    if (agent.status && agent.status.available === false) button.title = agent.status.message || "";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        await api("/api/agents/select", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agent: agent.id }) });
+        $("agentState").textContent = `Pronto: agora quem responde é o ${agent.name}.`;
+        checkConnection();
+      } catch (error) { $("agentState").textContent = error.message; button.disabled = false; }
+    });
+    box.append(button);
+  }
+}
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    cache: "no-store",
+    credentials: "same-origin",
+    ...options
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(data.error || "Não foi possível concluir a solicitação.", response.status);
+  }
+  return data;
+}
+
+function scheduleConnectionCheck() {
+  clearTimeout(connectionTimer);
+  let delay;
+  if (connected) {
+    delay = document.visibilityState === "visible"
+      ? HEALTH_CHECK_VISIBLE_MS
+      : HEALTH_CHECK_HIDDEN_MS;
+  } else {
+    delay = RECONNECT_DELAYS[Math.min(reconnectAttempts, RECONNECT_DELAYS.length - 1)];
+    reconnectAttempts = Math.min(reconnectAttempts + 1, RECONNECT_DELAYS.length - 1);
+  }
+  connectionTimer = setTimeout(() => checkConnection(), delay);
+}
+
+async function checkConnection(options = {}) {
+  if (checkingConnection) return;
+  const wasConnected = connected;
+  checkingConnection = true;
+
+  if (!navigator.onLine) {
+    connected = false;
+    codexAvailable = false;
+    setConnectionState(
+      "offline",
+      "Sem rede",
+      "O celular está sem conexão de rede. Verifique o Wi-Fi e se o computador continua na mesma rede."
+    );
+    checkingConnection = false;
+    updateComposer();
+    scheduleConnectionCheck();
+    return;
+  }
+
+  if (options.manual && !connected) {
+    setConnectionState("checking", "Verificando", "Verificando a conexão com o computador...");
+  }
+
+  try {
+    const data = await api("/api/status");
+    connected = true;
+    reconnectAttempts = 0;
+    codexAvailable = Boolean(data.codex && data.codex.available);
+    agentLabel = (data.agent && data.agent.name) || "Codex";
+    $("message").placeholder = `O que você quer que o ${agentLabel} faça?`;
+    renderAgentChoices(data.agents || []);
+    setConnectionState("connected", "Conectado");
+    if ((!conversationLoaded || !wasConnected) && !sending) {
+      try {
+        await restoreConversation(true);
+      } catch (historyError) {
+        if (historyError.status === 401) throw historyError;
+        $("status").textContent = "Não foi possível recuperar o histórico anterior. As próximas mensagens continuarão disponíveis.";
+      }
+    }
+    maybeShowFirstAccessAssistant();
+
+    if (codexAvailable) {
+      if (!sending) $("status").textContent = "";
+      refreshApprovals();
+    } else if (!sending) {
+      $("status").textContent = (data.codex && data.codex.message)
+        || `O servidor está conectado, mas o ${agentLabel} não está disponível neste computador.`;
+    }
+  } catch (error) {
+    connected = false;
+    codexAvailable = false;
+    if (error.status === 401) {
+      setConnectionState(
+        "expired",
+        "Parear celular",
+        "Este celular precisa ser pareado novamente. Toque em 'Escanear novo QR' e aponte a câmera para o código exibido no computador."
+      );
+    } else if (!navigator.onLine) {
+      setConnectionState(
+        "offline",
+        "Sem rede",
+        "O celular perdeu a conexão de rede. Verifique o Wi-Fi e se o computador continua ligado."
+      );
+    } else {
+      setConnectionState(
+        "unavailable",
+        "Servidor offline",
+        "Não foi possível alcançar o servidor HTTPS. Confira se o PhoneCóde está aberto no computador e se o celular continua na mesma rede. Tentarei novamente automaticamente."
+      );
+    }
+  } finally {
+    checkingConnection = false;
+    updateComposer();
+    scheduleConnectionCheck();
+  }
+}
+
+function closeQrScanner(hideOverlay = true) {
+  scannerActive = false;
+  scannerBusy = false;
+  if (scannerTimer !== null) {
+    clearTimeout(scannerTimer);
+    scannerTimer = null;
+  }
+  if (scannerStream) {
+    for (const track of scannerStream.getTracks()) track.stop();
+    scannerStream = null;
+  }
+  const video = $("qrVideo");
+  if (video) video.srcObject = null;
+  if (hideOverlay) $("scannerOverlay").hidden = true;
+  $("scanQr").disabled = false;
+}
+
+function scannerErrorMessage(error) {
+  if (error && error.name === "NotAllowedError") {
+    return "Permita o acesso à câmera para o navegador nas configurações do celular e tente novamente.";
+  }
+  if (error && error.name === "NotFoundError") {
+    return "Não foi encontrada uma câmera disponível neste aparelho.";
+  }
+  if (error && error.name === "NotReadableError") {
+    return "A câmera já está sendo usada por outro aplicativo. Feche-o e tente novamente.";
+  }
+  if (error && error.name === "SecurityError") {
+    return "A câmera exige uma conexão HTTPS confiável. Confira o certificado do PhoneCóde.";
+  }
+  return "Não foi possível iniciar a câmera: " + (error && error.message ? error.message : "erro desconhecido");
+}
+
+function parsePairingQr(rawValue) {
+  try {
+    const scanned = new URL(rawValue);
+    if (scanned.origin !== window.location.origin) return null;
+    if (scanned.protocol !== "https:" || !["/pair", "/paring"].includes(scanned.pathname)) return null;
+    const code = scanned.hash.slice(1).split("&")[0];
+    if (!code || code.length > 200) return null;
+    return code;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function pairFromScannedQr(rawValue) {
+  const code = parsePairingQr(rawValue);
+  if (!code) {
+    $("scannerHint").textContent = "Este QR não pertence a este PhoneCóde. Aponte para o código exibido na janela do computador.";
+    return false;
+  }
+
+  closeQrScanner(false);
+  $("scannerHint").textContent = "QR reconhecido. Renovando a conexão...";
+  $("scannerClose").disabled = true;
+  $("scannerCancel").disabled = true;
+  const deviceName = $("pairDeviceName").value.trim() || "Meu celular";
+  try {
+    await api("/api/pair", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, deviceName })
+    });
+    try { localStorage.setItem("ycp_device_name", deviceName); } catch (_) {}
+    $("scannerHint").textContent = "Celular reconectado. Abrindo a conversa...";
+    window.location.replace("/");
+    return true;
+  } catch (error) {
+    $("scannerHint").textContent = error.status === 403
+      ? "Este QR expirou ou já foi usado. Confira se o computador está mostrando o QR mais recente e tente novamente."
+      : error.message;
+    $("scannerClose").disabled = false;
+    $("scannerCancel").disabled = false;
+    $("scannerRetry").hidden = false;
+    return false;
+  }
+}
+
+async function scanQrFrame() {
+  if (!scannerActive || scannerBusy) return;
+  const video = $("qrVideo");
+  if (!video || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+    scannerTimer = setTimeout(scanQrFrame, 180);
+    return;
+  }
+  scannerBusy = true;
+  try {
+    const results = await scannerDetector.detect(video);
+    for (const result of results) {
+      if (result.rawValue && await pairFromScannedQr(result.rawValue)) return;
+      if (!scannerActive) return;
+    }
+  } catch (_) {
+    // Ignore a transient frame decode error; continue scanning the live camera.
+  } finally {
+    scannerBusy = false;
+  }
+  if (scannerActive) scannerTimer = setTimeout(scanQrFrame, 180);
+}
+
+async function openQrScanner() {
+  if (scannerActive) return;
+  // Inside the Android app the camera is handled natively (more reliable than the browser one).
+  if (window.PhoneCodeApp && typeof window.PhoneCodeApp.scan === "function") {
+    window.PhoneCodeApp.scan();
+    return;
+  }
+  $("scannerOverlay").hidden = false;
+  $("scanQr").disabled = true;
+  $("scannerClose").disabled = false;
+  $("scannerCancel").disabled = false;
+  $("scannerRetry").hidden = true;
+  $("scannerHint").textContent = "Preparando a câmera...";
+  try {
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Este navegador não liberou a câmera. Abra o PhoneCóde pelo endereço HTTPS e confira a configuração do certificado.");
+    }
+    if (!("BarcodeDetector" in window)) {
+      throw new Error("Este navegador não oferece leitura de QR integrada. Atualize o Samsung Internet ou use temporariamente a câmera externa do celular.");
+    }
+
+    // Call getUserMedia directly from the button interaction so the browser can
+    // display its native camera permission prompt without losing user activation.
+    const cameraRequest = navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      }
+    });
+    scannerStream = await cameraRequest;
+    const formats = await window.BarcodeDetector.getSupportedFormats();
+    if (!formats.includes("qr_code")) {
+      throw new Error("O leitor deste navegador não oferece suporte ao formato QR Code.");
+    }
+    scannerDetector = new window.BarcodeDetector({ formats: ["qr_code"] });
+    const video = $("qrVideo");
+    video.srcObject = scannerStream;
+    await video.play();
+    scannerActive = true;
+    $("scannerHint").textContent = "Câmera ativa. Centralize o QR Code do computador dentro da moldura.";
+    scanQrFrame();
+  } catch (error) {
+    closeQrScanner(false);
+    $("scannerHint").textContent = scannerErrorMessage(error);
+    $("scannerRetry").hidden = false;
+  }
+}
+
+function loadSavedDeviceName() {
+  try {
+    const saved = localStorage.getItem("ycp_device_name");
+    if (saved) $("pairDeviceName").value = saved;
+  } catch (_) {}
+}
+
+function renderApprovals(items) {
+  const signature = JSON.stringify(items);
+  if (signature === approvalSignature) return;
+  approvalSignature = signature;
+  const panel = $("approvalsPanel");
+  const list = $("approvalsList");
+  list.replaceChildren();
+  panel.hidden = items.length === 0;
+
+  for (const item of items) {
+    const card = node("article", "approval-card");
+    card.append(node("h3", "", item.title || "Aprovação necessária"));
+    if (item.reason) card.append(node("p", "", item.reason));
+    if (item.command) card.append(node("pre", "approval-pre", item.command));
+    if (item.target) card.append(node("p", "", "Destino: " + item.target));
+    if (item.cwd) card.append(node("p", "", "Pasta: " + item.cwd));
+    if (item.changes && item.changes.length) {
+      for (const change of item.changes) {
+        card.append(node("p", "", (change.kind || "Alteração") + ": " + (change.path || "caminho não informado")));
+        if (change.diff) card.append(node("pre", "approval-pre", change.diff));
+      }
+    } else if (item.kind === "file") {
+      card.append(node("p", "approval-warning", "O Codex não forneceu o resumo das alterações nesta solicitação. Só autorize se você entender o motivo exibido."));
+    }
+    card.append(node("p", "approval-warning", "Permitir pode autorizar esta ação fora dos limites normais da pasta de trabalho. Confira os detalhes antes de continuar."));
+    const actions = node("div", "card-actions");
+    const allow = node("button", "", "Permitir uma vez");
+    const deny = node("button", "deny", "Recusar");
+    if (item.canAllow === false) {
+      allow.disabled = true;
+      card.append(node("p", "approval-warning", "Não foi possível mostrar detalhes suficientes para revisar esta ação. Por segurança, a autorização fica desabilitada."));
+    }
+    allow.addEventListener("click", () => decide(item.id, "allow", allow, deny));
+    deny.addEventListener("click", () => decide(item.id, "deny", allow, deny));
+    actions.append(allow, deny);
+    card.append(actions);
+    list.append(card);
+  }
+}
+
+async function decide(id, decision, allow, deny) {
+  allow.disabled = true;
+  deny.disabled = true;
+  try {
+    await api("/api/approvals/" + encodeURIComponent(id), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decision })
+    });
+    $("status").textContent = decision === "allow" ? "Ação autorizada uma vez." : "Ação recusada.";
+    approvalSignature = "";
+    await refreshApprovals();
+  } catch (error) {
+    $("status").textContent = error.message;
+    allow.disabled = false;
+    deny.disabled = false;
+    if (error.status === 401) checkConnection();
+  }
+}
+
+async function refreshApprovals() {
+  if (!connected) return;
+  try {
+    const data = await api("/api/approvals");
+    renderApprovals(data.approvals || []);
+  } catch (error) {
+    if (error.status === 401) checkConnection();
+  }
+}
+
+function scheduleApprovalsRefresh() {
+  clearTimeout(approvalsTimer);
+  const delay = connected
+    ? (document.visibilityState === "visible" ? 3500 : 10000)
+    : 12000;
+  approvalsTimer = setTimeout(async () => {
+    await refreshApprovals();
+    scheduleApprovalsRefresh();
+  }, delay);
+}
+
+function formatTime(value) {
+  try {
+    const timestamp = new Date(value * 1000);
+    return Number.isNaN(timestamp.getTime()) ? "" : timestamp.toLocaleString();
+  } catch {
+    return "";
+  }
+}
+
+async function refreshDevices() {
+  const list = $("devicesList");
+  list.replaceChildren();
+  try {
+    const data = await api("/api/devices");
+    const devices = data.devices || [];
+    if (!devices.length) {
+      list.append(node("p", "muted", "Nenhum dispositivo autorizado."));
+      return;
+    }
+    for (const device of devices) {
+      const card = node("article", "device-card");
+      const info = node("div", "device-info");
+      info.append(node("h3", "", device.name || "Dispositivo"));
+      info.append(node("p", "", device.userAgent || "Navegador não identificado"));
+      info.append(node("p", "", "Último acesso: " + formatTime(device.lastSeenAt)));
+      if (device.current) info.append(node("span", "current-tag", "Este dispositivo"));
+      card.append(info);
+      const revoke = node("button", "revoke", device.current ? "Desconectar celular" : "Revogar acesso");
+      revoke.addEventListener("click", async () => {
+        const action = device.current ? "desconectar este celular (o histórico será mantido)" : "revogar o acesso de " + device.name;
+        if (!confirm("Deseja " + action + "?")) return;
+        revoke.disabled = true;
+        try {
+          if (device.current) {
+            await api("/api/devices/revoke-self", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({})
+            });
+            $("devicesPanel").hidden = true;
+            await checkConnection();
+            $("status").textContent = "Este celular foi desconectado. Escaneie o QR Code novamente para parear.";
+          } else {
+            await api("/api/devices/revoke", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ deviceId: device.id })
+            });
+            refreshDevices();
+          }
+        } catch (error) {
+          alert(error.message);
+          revoke.disabled = false;
+          if (error.status === 401) checkConnection();
+        }
+      });
+      card.append(revoke);
+      list.append(card);
+    }
+  } catch (error) {
+    list.append(node("p", "muted", error.message));
+    if (error.status === 401) checkConnection();
+  }
+}
+
+$("devicesToggle").addEventListener("click", () => {
+  const willOpen = $("devicesPanel").hidden;
+  $("settingsPanel").hidden = true;
+  $("settingsToggle").setAttribute("aria-expanded", "false");
+  $("devicesPanel").hidden = !willOpen;
+  $("devicesToggle").setAttribute("aria-expanded", String(willOpen));
+  if (willOpen) refreshDevices();
+});
+$("settingsToggle").addEventListener("click", () => {
+  const willOpen = $("settingsPanel").hidden;
+  $("devicesPanel").hidden = true;
+  $("settingsPanel").hidden = !willOpen;
+  $("settingsToggle").setAttribute("aria-expanded", String(willOpen));
+  $("devicesToggle").setAttribute("aria-expanded", "false");
+  if (willOpen) refreshAdmin();
+});
+$("settingsClose").addEventListener("click", () => {
+  $("settingsPanel").hidden = true;
+  $("settingsToggle").setAttribute("aria-expanded", "false");
+});
+$("settingsTheme").addEventListener("change", event => {
+  uiPreferences.theme = event.target.value;
+  saveUiPreferences();
+});
+$("settingsCompact").addEventListener("change", event => {
+  uiPreferences.compact = event.target.checked;
+  saveUiPreferences();
+});
+$("settingsAnimations").addEventListener("change", event => {
+  uiPreferences.animations = event.target.checked;
+  saveUiPreferences();
+});
+
+let currentDirectoryListing = null;
+let adminLoadInProgress = false;
+let codexSetupPollTimer = null;
+let codexSetupRequestInProgress = false;
+
+function setAdminCardExpanded(card, expanded) {
+  const body = $(card.getAttribute("aria-controls"));
+  if (!body) return;
+  body.hidden = !expanded;
+  card.setAttribute("aria-expanded", String(expanded));
+}
+
+document.querySelectorAll(".admin-disclosure").forEach(button => {
+  button.addEventListener("click", () => {
+    const expand = button.getAttribute("aria-expanded") !== "true";
+    if (expand) {
+      document.querySelectorAll(".admin-disclosure[aria-expanded='true']").forEach(other => {
+        if (other !== button) setAdminCardExpanded(other, false);
+      });
+    }
+    setAdminCardExpanded(button, expand);
+    if (expand && button.getAttribute("aria-controls") === "adminCodexSetupBody") refreshCodexSetup();
+    if (expand && button.getAttribute("aria-controls") === "adminDependenciesBody") refreshSystemDiagnostics();
+  });
+});
+
+function renderCodexSetup(data) {
+  const status = $("codexSetupStatus");
+  const message = $("codexSetupMessage");
+  const stateLabels = {
+    needs_install: "O Codex CLI ainda não está instalado neste computador.",
+    needs_auth: "O Codex está instalado, mas ainda precisa conectar uma conta.",
+    ready: data.message || "Codex já está autenticado neste Linux. Não é necessário gerar código de uso único.",
+    installing: "Instalando o Codex pelo instalador oficial...",
+    login_starting: "Solicitando um código de autorização...",
+    awaiting_device_code: "Código gerado. Abra a página oficial e informe o código abaixo.",
+    install_succeeded: "Instalação concluída. Verificando o próximo passo...",
+    login_succeeded: "Conta conectada. Verificando a autenticação...",
+    failed: data.message || "Não foi possível concluir a configuração.",
+    cancelled: "Autenticação cancelada. Você pode tentar novamente.",
+    expired: "O código expirou. Gere um novo código para tentar novamente."
+  };
+  status.className = "admin-note";
+  status.textContent = stateLabels[data.state] || data.message || "Estado do Codex indisponível.";
+  if (data.requiresNonRoot) {
+    status.textContent = "O PhoneCóde foi iniciado como root. Encerre e inicie com seu usuário Linux normal para instalar ou autenticar o Codex.";
+  }
+  if (data.state === "ready") status.classList.add("admin-message");
+  if (["failed", "expired"].includes(data.state)) status.classList.add("error");
+
+  $("codexInstallButton").hidden = !data.canInstall;
+  $("codexLoginButton").hidden = !data.canLogin;
+  $("codexLoginCancelButton").hidden = !(data.operation === "login" || ["login_starting", "awaiting_device_code"].includes(data.state));
+  $("codexDeviceAuthPanel").hidden = data.state !== "awaiting_device_code";
+  $("codexDeviceAuthCode").value = data.userCode || "";
+  $("codexDeviceAuthLink").href = data.verificationUrl === "https://auth.openai.com/codex/device"
+    ? data.verificationUrl : "https://auth.openai.com/codex/device";
+  $("codexSetupRefresh").disabled = ["installing", "login_starting", "awaiting_device_code"].includes(data.state);
+  $("codexSetupMessage").textContent = data.version ? `Versão detectada: ${data.version}${data.authMethod ? " · Login: " + data.authMethod : ""}` : "";
+  if (data.state === "ready") $("codexSetupMessage").textContent = `Codex ${data.version || "CLI"} pronto${data.authMethod ? " · " + data.authMethod : ""}.`;
+  if (data.state === "failed" || data.state === "expired") {
+    $("codexSetupMessage").textContent = data.message || "Confira a mensagem acima e tente novamente.";
+    $("codexSetupMessage").classList.add("error");
+  } else {
+    $("codexSetupMessage").classList.remove("error");
+  }
+}
+
+async function refreshCodexSetup() {
+  if (!connected || codexSetupRequestInProgress) return;
+  codexSetupRequestInProgress = true;
+  if (codexSetupPollTimer) clearTimeout(codexSetupPollTimer);
+  try {
+    const data = await api("/api/setup/codex");
+    renderCodexSetup(data);
+    if (["installing", "login_starting", "awaiting_device_code"].includes(data.state)) {
+      codexSetupPollTimer = setTimeout(refreshCodexSetup, 1800);
+    }
+    return data;
+  } catch (error) {
+    $("codexSetupStatus").className = "admin-note error";
+    $("codexSetupStatus").textContent = error.message;
+    if (error.status === 401) checkConnection();
+  } finally {
+    codexSetupRequestInProgress = false;
+  }
+}
+
+async function postCodexSetup(path, confirmation) {
+  const data = await api(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ confirm: true })
+  });
+  $("codexSetupMessage").classList.remove("error");
+  $("codexSetupMessage").textContent = data.message || confirmation;
+  await refreshCodexSetup();
+}
+
+$("codexSetupRefresh").addEventListener("click", refreshCodexSetup);
+$("codexInstallButton").addEventListener("click", async () => {
+  if (!confirm("Baixar e executar o instalador oficial do Codex neste computador? A instalação será feita com seu usuário Linux, sem sudo.")) return;
+  $("codexInstallButton").disabled = true;
+  try { await postCodexSetup("/api/setup/codex/install", "Instalação iniciada."); }
+  catch (error) { $("codexSetupMessage").className = "admin-message error"; $("codexSetupMessage").textContent = error.message; }
+  finally { $("codexInstallButton").disabled = false; }
+});
+$("codexLoginButton").addEventListener("click", async () => {
+  if (!confirm("Iniciar a autenticação beta por código do Codex? Acesse somente a página oficial mostrada pelo PhoneCóde. O fluxo pode exigir ativação em ChatGPT → Configurações → Segurança. Se já houver login válido, o PhoneCóde bloqueará esta ação.")) return;
+  $("codexLoginButton").disabled = true;
+  try { await postCodexSetup("/api/setup/codex/login", "Autenticação iniciada."); }
+  catch (error) { $("codexSetupMessage").className = "admin-message error"; $("codexSetupMessage").textContent = error.message; }
+  finally { $("codexLoginButton").disabled = false; }
+});
+$("codexLoginCancelButton").addEventListener("click", async () => {
+  if (!confirm("Cancelar a tentativa de autenticação e descartar o código temporário?")) return;
+  try { await postCodexSetup("/api/setup/codex/login/cancel", "Autenticação cancelada."); }
+  catch (error) { $("codexSetupMessage").className = "admin-message error"; $("codexSetupMessage").textContent = error.message; }
+});
+$("codexCodeCopy").addEventListener("click", async () => {
+  const code = $("codexDeviceAuthCode").value;
+  if (!code) return;
+  try {
+    await navigator.clipboard.writeText(code);
+    $("codexSetupMessage").textContent = "Código copiado. Use somente na página oficial de autorização.";
+  } catch (_) {
+    $("codexDeviceAuthCode").focus();
+    $("codexDeviceAuthCode").select();
+    $("codexSetupMessage").textContent = "Selecione e copie o código manualmente.";
+  }
+});
+
+function markFirstAccessComplete() {
+  try { localStorage.setItem(FIRST_ACCESS_KEY, "completed"); } catch (_) {}
+  $("firstAccessOverlay").hidden = true;
+}
+
+function showSettingsCard(cardId) {
+  $("firstAccessOverlay").hidden = true;
+  $("devicesPanel").hidden = true;
+  $("devicesToggle").setAttribute("aria-expanded", "false");
+  $("settingsPanel").hidden = false;
+  $("settingsToggle").setAttribute("aria-expanded", "true");
+  document.querySelectorAll(".admin-disclosure").forEach(button => setAdminCardExpanded(button, button.getAttribute("aria-controls") === cardId));
+  refreshAdmin();
+}
+
+function maybeShowFirstAccessAssistant() {
+  if (firstAccessShown || !connected) return;
+  try {
+    if (localStorage.getItem(FIRST_ACCESS_KEY) === "completed") {
+      firstAccessShown = true;
+      return;
+    }
+  } catch (_) {}
+  firstAccessShown = true;
+  firstAccessStep = 0;
+  $("firstAccessOverlay").hidden = false;
+  renderFirstAccessStep();
+}
+
+function renderFirstAccessStep() {
+  const total = 3;
+  document.querySelectorAll("[data-onboarding-step]").forEach(page => {
+    page.hidden = Number(page.dataset.onboardingStep) !== firstAccessStep;
+  });
+  $("onboardingProgressText").textContent = `Etapa ${firstAccessStep + 1} de ${total}`;
+  $("onboardingProgressBar").style.width = `${((firstAccessStep + 1) / total) * 100}%`;
+  $("onboardingBack").hidden = firstAccessStep === 0;
+  $("onboardingNext").textContent = firstAccessStep === total - 1 ? "Começar a usar" : "Continuar";
+  if (firstAccessStep === 1) refreshFirstAccessOverview();
+  if (firstAccessStep === 2 && firstAccessOverview?.workspace?.active) {
+    $("onboardingWorkspace").textContent = firstAccessOverview.workspace.active;
+  }
+}
+
+async function refreshFirstAccessOverview() {
+  const status = $("onboardingAgentStatus");
+  status.className = "onboarding-status";
+  status.textContent = "Verificando conexão segura e preparação do Codex...";
+  try {
+    firstAccessOverview = await api("/api/admin/overview");
+    const setup = await api("/api/setup/codex");
+    const agentName = firstAccessOverview.agent?.name || firstAccessOverview.agent?.id || "Codex";
+    if (setup.state === "ready") {
+      status.classList.add("ok");
+      status.textContent = `Conexão segura ativa. ${agentName} está instalado e autenticado neste computador.`;
+    } else if (setup.state === "needs_install") {
+      status.classList.add("warn");
+      status.textContent = "O celular está conectado. Falta instalar o Codex CLI no computador; você pode iniciar a instalação por aqui.";
+    } else if (setup.state === "needs_auth") {
+      status.classList.add("warn");
+      status.textContent = "O Codex está instalado, mas ainda precisa conectar sua conta ChatGPT neste computador.";
+    } else {
+      status.classList.add("warn");
+      status.textContent = setup.message || "A configuração do Codex ainda não foi concluída.";
+    }
+    $("onboardingWorkspace").textContent = firstAccessOverview.workspace?.active || "Pasta padrão do PhoneCóde";
+  } catch (error) {
+    status.classList.add("warn");
+    status.textContent = `Não foi possível consultar o computador: ${error.message}`;
+  }
+}
+
+$("onboardingSkip").addEventListener("click", markFirstAccessComplete);
+$("onboardingBack").addEventListener("click", () => {
+  if (firstAccessStep > 0) {
+    firstAccessStep -= 1;
+    renderFirstAccessStep();
+  }
+});
+$("onboardingNext").addEventListener("click", () => {
+  if (firstAccessStep < 3) {
+    firstAccessStep += 1;
+    renderFirstAccessStep();
+  } else {
+    markFirstAccessComplete();
+  }
+});
+$("onboardingCheckAgain").addEventListener("click", refreshFirstAccessOverview);
+$("onboardingPrepareCodex").addEventListener("click", () => {
+  markFirstAccessComplete();
+  showSettingsCard("adminCodexSetupBody");
+  refreshCodexSetup();
+});
+$("onboardingChooseWorkspace").addEventListener("click", () => {
+  markFirstAccessComplete();
+  showSettingsCard("adminWorkspaceBody");
+});
+$("onboardingRestart").addEventListener("click", () => {
+  try { localStorage.removeItem(FIRST_ACCESS_KEY); } catch (_) {}
+  firstAccessShown = false;
+  $("settingsPanel").hidden = true;
+  $("settingsToggle").setAttribute("aria-expanded", "false");
+  maybeShowFirstAccessAssistant();
+});
+
+function adminLine(label, value) {
+  const row = node("div", "admin-line");
+  row.append(node("span", "", label), node("strong", "", value));
+  return row;
+}
+
+function formatMb(value) {
+  if (value === null || value === undefined || value === "") return "Indisponível";
+  return Number.isFinite(Number(value)) ? `${Math.round(Number(value)).toLocaleString("pt-BR")} MB` : "Indisponível";
+}
+
+let systemDiagnosticsBusy = false;
+let systemDiagnosticsPollTimer = null;
+let latestSystemReport = null;
+
+function systemStatusLabel(status) {
+  return ({ok:"OK", warning:"Aviso", missing:"Ausente", error:"Erro", unknown:"Não reconhecido"})[status] || "Verificar";
+}
+
+function renderSystemDiagnostics(report, preparation) {
+  latestSystemReport = report;
+  const summary = report.summary || {};
+  const summaryText = summary.ready
+    ? "Os requisitos obrigatórios do PhoneCóde estão disponíveis."
+    : `${summary.errors || 0} erro(s) e ${summary.missing || 0} dependência(s) ausente(s).`;
+  $("systemDiagnosticsSummary").textContent = `${summaryText} ${report.distribution || "Linux"} · ${report.architecture || "arquitetura desconhecida"}.`;
+  const list = $("systemDiagnosticsList");
+  list.replaceChildren();
+  for (const check of (report.checks || [])) {
+    const row = node("div", "system-check");
+    const copy = node("div", "system-check-copy");
+    copy.append(node("strong", "", check.label || check.id || "Verificação"));
+    copy.append(node("small", "", check.detail || "Sem detalhes."));
+    row.append(copy, node("span", `system-check-status ${check.status || "unknown"}`, systemStatusLabel(check.status)));
+    list.append(row);
+  }
+  const preview = [];
+  if (report.memory?.totalMb != null) preview.push(`${Math.round(report.memory.totalMb / 1024)} GB RAM`);
+  if (report.cpuCount) preview.push(`${report.cpuCount} núcleo(s)`);
+  preview.push(summary.ready ? "Requisitos básicos OK" : "Há itens para corrigir");
+  $("systemDiagnosticsPreview").textContent = preview.join(" · ");
+  const missing = Array.isArray(report.missingNeeds) ? report.missingNeeds : [];
+  const canOfferPrepare = missing.length > 0 && Boolean(report.packageManager) && !report.runningAsRoot && Boolean(report.canPrepare);
+  const state = preparation?.state || "idle";
+  const busy = Boolean(preparation?.busy);
+  $("systemPrepareButton").hidden = !(canOfferPrepare || state === "needs_terminal" || state === "failed");
+  $("systemPrepareButton").disabled = busy;
+  $("systemPrepareButton").textContent = busy ? "Preparando..." : state === "needs_terminal" ? "Tentar novamente" : "Preparar dependências";
+  $("systemPreparationMessage").textContent = preparation?.message || "";
+  $("systemPreparationMessage").classList.toggle("error", ["failed", "needs_terminal", "unsupported", "blocked"].includes(state));
+  if (systemDiagnosticsPollTimer) clearTimeout(systemDiagnosticsPollTimer);
+  if (busy) systemDiagnosticsPollTimer = setTimeout(refreshSystemDiagnostics, 2200);
+}
+
+async function refreshSystemDiagnostics() {
+  if (!connected || systemDiagnosticsBusy) return;
+  systemDiagnosticsBusy = true;
+  $("systemDiagnosticsSummary").textContent = "Verificando requisitos do Linux...";
+  try {
+    const report = await api("/api/admin/diagnostics");
+    renderSystemDiagnostics(report, report.preparation);
+  } catch (error) {
+    $("systemDiagnosticsSummary").textContent = error.message;
+    if (error.status === 401) checkConnection();
+  } finally {
+    systemDiagnosticsBusy = false;
+  }
+}
+
+$("systemDiagnosticsRefresh").addEventListener("click", refreshSystemDiagnostics);
+$("systemPrepareButton").addEventListener("click", async () => {
+  if (!latestSystemReport) return;
+  const packages = Array.isArray(latestSystemReport.installPackages) ? latestSystemReport.installPackages : [];
+  const detail = packages.length ? packages.join(", ") : "dependências obrigatórias ausentes";
+  if (!confirm(`PhoneCóde tentará preparar: ${detail}.\n\nA operação usa o gerenciador de pacotes da distribuição e requer autorização sudo previamente concedida no terminal. Nenhuma senha será pedida no celular. Continuar?`)) return;
+  $("systemPrepareButton").disabled = true;
+  try {
+    const result = await api("/api/admin/dependencies/prepare", {
+      method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({confirm:true})
+    });
+    $("systemPreparationMessage").textContent = result.message || "Preparação iniciada.";
+    await refreshSystemDiagnostics();
+  } catch (error) {
+    $("systemPreparationMessage").className = "admin-message error";
+    $("systemPreparationMessage").textContent = error.message;
+    $("systemPrepareButton").disabled = false;
+  }
+});
+
+async function refreshAdmin() {
+  if (!connected || adminLoadInProgress) return;
+  adminLoadInProgress = true;
+  const summary = $("adminOverview");
+  summary.replaceChildren(node("p", "muted", "Consultando o computador..."));
+  try {
+    const data = await api("/api/admin/overview");
+    const memory = data.system?.memory || {};
+    const agentStatus = data.agent?.status || {};
+    const agentLabel = !data.agent?.registered
+      ? "Nenhum agente registrado"
+      : agentStatus.available
+        ? `${data.agent.name || data.agent.id} disponível${agentStatus.running ? " · processo ativo" : ""}`
+        : `${data.agent.name || data.agent.id}: indisponível`;
+    const uptime = Math.max(0, Number(data.server?.uptimeSeconds || 0));
+    const uptimeLabel = uptime < 60 ? `${uptime}s` : `${Math.floor(uptime / 60)} min`;
+    const previewParts = [data.system?.distribution || "Linux"];
+    if (data.system?.cpuCount) previewParts.push(`${data.system.cpuCount} núcleo(s)`);
+    if (memory.totalMb) previewParts.push(`${Math.round(memory.totalMb / 1024)} GB RAM`);
+    previewParts.push(agentStatus.available ? `${data.agent?.name || "Agente"} disponível` : "Agente indisponível");
+    $("adminDiagnosticsPreview").textContent = previewParts.join(" · ");
+    summary.replaceChildren(
+      adminLine("Versão", `PhoneCóde ${data.version}`),
+      adminLine("Sistema", `${data.system?.distribution || "Linux"} · ${data.system?.architecture || "arquitetura desconhecida"}`),
+      adminLine("Modo", data.mode === "headless" ? "Sem interface gráfica" : "Com interface gráfica"),
+      adminLine("Servidor", `${data.server?.host}:${data.server?.httpsPort} · ${data.server?.network}`),
+      adminLine("Tempo ligado", uptimeLabel),
+      adminLine("Processador", `${data.system?.cpuCount ?? "?"} núcleo(s)`),
+      adminLine("Memória", `${formatMb(memory.availableMb)} livres de ${formatMb(memory.totalMb)}`),
+      adminLine("Disco livre", data.system?.diskFreeMb == null ? "Indisponível" : formatMb(data.system.diskFreeMb)),
+      adminLine("Agente", agentLabel),
+      adminLine("Dispositivos pareados", String(data.pairedDevices ?? 0)),
+      adminLine("Inicialização automática", "Desativada")
+    );
+    renderWorkspaceSummary(data.workspace);
+    if (!$("adminCodexSetupBody").hidden) refreshCodexSetup();
+  } catch (error) {
+    summary.replaceChildren(node("p", "admin-note", error.message));
+    if (error.status === 401) checkConnection();
+  } finally {
+    adminLoadInProgress = false;
+  }
+}
+
+function folderName(path) {
+  const parts = (path || "").split("/").filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : "/";
+}
+
+function renderWorkspaceSummary(workspace) {
+  const active = workspace?.active || "";
+  const next = workspace?.nextStartup || active;
+  $("workspaceName").textContent = active ? folderName(active) : "Pasta padrão";
+  $("workspacePathText").textContent = active;
+  $("workspaceSub").textContent = active ? `Atual: ${folderName(active)}` : "Escolha onde o agente poderá trabalhar.";
+  const notice = $("workspaceNotice");
+  if (workspace?.configError) {
+    notice.textContent = workspace.configError;
+    notice.className = "ws-notice error";
+    notice.hidden = false;
+  } else if (workspace?.requiresRestart) {
+    notice.textContent = `Nova pasta escolhida: “${folderName(next)}”. Ela passa a valer quando você reiniciar o PhoneCóde no computador.`;
+    notice.className = "ws-notice";
+    notice.hidden = false;
+  } else {
+    notice.hidden = true;
+  }
+  $("workspaceReset").hidden = !(workspace?.default && next !== workspace.default);
+}
+
+function closeWorkspacePicker() {
+  $("workspacePicker").hidden = true;
+  $("workspaceChange").hidden = false;
+}
+
+function directoryRow(label, onClick, isBack) {
+  const row = node("button", "directory-item");
+  row.type = "button";
+  row.append(node("span", "", label));
+  if (!isBack) row.append(node("span", "dir-arrow", "›"));
+  row.addEventListener("click", onClick);
+  return row;
+}
+
+function renderDirectoryCrumbs(data) {
+  const box = $("directoryCurrent");
+  box.replaceChildren(node("span", "crumb-label", "Você está em:"));
+  const rootPaths = (data.roots || []).map(root => root.path);
+  const parts = data.current.split("/").filter(Boolean);
+  let accumulated = "";
+  parts.forEach((part, index) => {
+    accumulated += "/" + part;
+    const here = accumulated;
+    const last = index === parts.length - 1;
+    const reachable = rootPaths.some(root => here === root || here.startsWith(root.endsWith("/") ? root : root + "/"));
+    if (index > 0) box.append(node("span", "crumb-sep", "›"));
+    if (last) {
+      box.append(node("span", "crumb here", part));
+    } else if (reachable) {
+      const crumb = node("button", "crumb", part);
+      crumb.type = "button";
+      crumb.addEventListener("click", () => loadDirectory(here));
+      box.append(crumb);
+    } else {
+      box.append(node("span", "crumb-sep", part));
+    }
+  });
+}
+
+function setChooseState(enabled, label) {
+  const choose = $("directoryChoose");
+  choose.disabled = !enabled;
+  choose.textContent = label;
+  $("directoryHint").hidden = enabled;
+}
+
+function showDirectoryPlaces(roots) {
+  currentDirectoryListing = null;
+  $("directoryCurrent").replaceChildren(node("span", "crumb-label", "Escolha um local:"));
+  const list = $("directoryList");
+  list.replaceChildren();
+  for (const root of roots) list.append(directoryRow(`📁 ${root.label}`, () => loadDirectory(root.path)));
+  $("directoryHint").textContent = "Escolha um local e depois entre na pasta do seu projeto.";
+  setChooseState(false, "Usar esta pasta");
+}
+
+async function loadDirectory(path) {
+  $("workspacePicker").hidden = false;
+  $("workspaceChange").hidden = true;
+  $("workspaceMessage").textContent = "";
+  $("workspaceMessage").classList.remove("error");
+  $("directoryList").replaceChildren(node("p", "muted", "Carregando pastas..."));
+  try {
+    const data = await api(`/api/admin/directories?path=${encodeURIComponent(path || "~")}`);
+    currentDirectoryListing = data;
+    renderDirectoryCrumbs(data);
+    const list = $("directoryList");
+    list.replaceChildren();
+    const roots = data.roots || [];
+    if (data.parent) {
+      list.append(directoryRow("↑ Voltar", () => loadDirectory(data.parent), true));
+    } else if (roots.length > 1) {
+      list.append(directoryRow("↑ Outros locais", () => showDirectoryPlaces(roots), true));
+    }
+    for (const directory of data.directories || []) {
+      list.append(directoryRow(`📁 ${directory.name}`, () => loadDirectory(directory.path)));
+    }
+    if (!data.directories?.length) list.append(node("p", "muted", "Não há subpastas aqui."));
+    const can = data.canChoose === true;
+    $("directoryHint").textContent = "Esta pasta não pode ser usada (por exemplo, a pasta pessoal inteira ou uma área protegida). Entre em uma pasta de projeto para escolhê-la.";
+    setChooseState(can, can ? `Usar a pasta “${folderName(data.current)}”` : "Usar esta pasta");
+  } catch (error) {
+    $("directoryList").replaceChildren(node("p", "admin-note", error.message));
+    setChooseState(false, "Usar esta pasta");
+  }
+}
+
+async function saveWorkspace(body, button, busyText) {
+  const message = $("workspaceMessage");
+  message.classList.remove("error");
+  message.textContent = busyText;
+  button.disabled = true;
+  try {
+    const result = await api("/api/admin/workspace", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, apply: true })
+    });
+    closeWorkspacePicker();
+    if (result.applied) {
+      message.textContent = `Pronto! O Codex agora trabalha em “${folderName(result.activeWorkspace)}”. A conversa continua a mesma.`;
+      conversationLoaded = false;
+      conversationRevision = -1;
+      $("messages").replaceChildren();
+      try { await restoreConversation(true); } catch (_) {}
+    } else {
+      message.textContent = "Pasta salva.";
+    }
+    await refreshAdmin();
+  } catch (error) {
+    message.textContent = error.message;
+    message.classList.add("error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("workspaceChange").addEventListener("click", () => loadDirectory("~"));
+$("directoryCancel").addEventListener("click", () => {
+  closeWorkspacePicker();
+  $("workspaceMessage").textContent = "";
+});
+$("directoryChoose").addEventListener("click", () => {
+  if (!currentDirectoryListing || currentDirectoryListing.canChoose !== true) return;
+  saveWorkspace({ workspace: currentDirectoryListing.current }, $("directoryChoose"), "Salvando a pasta...");
+});
+$("workspaceReset").addEventListener("click", () => {
+  if (!confirm("Voltar para a pasta padrão do PhoneCóde? O Codex passa a trabalhar nela agora, com a conversa própria dessa pasta.")) return;
+  saveWorkspace({ reset: true }, $("workspaceReset"), "Voltando para a pasta padrão...");
+});
+
+$("adminRefresh").addEventListener("click", refreshAdmin);
+$("serverShutdown").addEventListener("click", async () => {
+  if (!confirm("Encerrar o servidor PhoneCóde agora? O computador Linux continuará ligado. Os dispositivos pareados serão preservados. Para voltar a usar, será necessário iniciar manualmente pelo terminal ou SSH.")) return;
+  const button = $("serverShutdown");
+  button.disabled = true;
+  $("serverMessage").classList.remove("error");
+  $("serverMessage").textContent = "Solicitando encerramento seguro...";
+  try {
+    await api("/api/admin/shutdown", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: true })
+    });
+    connected = false;
+    codexAvailable = false;
+    setConnectionState("offline", "Servidor encerrando", "O PhoneCóde está encerrando. Para usar novamente, inicie manualmente pelo terminal ou SSH.");
+    updateComposer();
+    $("serverMessage").textContent = "Pedido aceito. O PhoneCóde está encerrando; o Linux permanece ligado.";
+  } catch (error) {
+    $("serverMessage").textContent = error.message;
+    $("serverMessage").classList.add("error");
+    button.disabled = false;
+  }
+});
+
+async function endConversation() {
+  const accepted = confirm(
+    "Encerrar definitivamente? Esta ação solicita a exclusão da conversa ativa no Codex, apaga o histórico do PhoneCóde e desconecta TODOS os dispositivos pareados. Essa ação não pode ser desfeita."
+  );
+  if (!accepted) return;
+
+  const button = $("endConversation");
+  button.disabled = true;
+  button.textContent = "Encerrando e apagando...";
+  try {
+    const result = await api("/api/conversation/end", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: true })
+    });
+    if (result.conversationDeleted !== true || result.historyCleared !== true) {
+      throw new Error("O servidor não confirmou a exclusão completa. A sessão foi mantida.");
+    }
+    conversationLoaded = false;
+    conversationRevision = -1;
+    connected = false;
+    codexAvailable = false;
+    $("messages").replaceChildren();
+    $("approvalsList").replaceChildren();
+    $("approvalsPanel").hidden = true;
+    $("devicesPanel").hidden = true;
+    $("settingsPanel").hidden = true;
+    $("settingsToggle").setAttribute("aria-expanded", "false");
+    $("devicesToggle").setAttribute("aria-expanded", "false");
+    closeQrScanner();
+    setConnectionState(
+      "expired",
+      "Sessão encerrada",
+      "A conversa foi excluída no computador e os dispositivos foram desconectados. Escaneie o novo QR para começar uma conversa nova."
+    );
+    updateComposer();
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Encerrar sessão e apagar conversa";
+  }
+}
+
+$("endConversation").addEventListener("click", endConversation);
+if (window.matchMedia) {
+  const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
+  const updateSystemTheme = () => {
+    if (uiPreferences.theme === "system") applyUiPreferences();
+  };
+  if (systemTheme.addEventListener) systemTheme.addEventListener("change", updateSystemTheme);
+  else if (systemTheme.addListener) systemTheme.addListener(updateSystemTheme);
+}
+
+$("devicesClose").addEventListener("click", () => {
+  $("devicesPanel").hidden = true;
+  $("devicesToggle").setAttribute("aria-expanded", "false");
+});
+
+function showMetrics(metrics) {
+  const first = metrics.firstResponseMs == null
+    ? "sem texto"
+    : (metrics.firstResponseMs / 1000).toFixed(1) + " s";
+  const total = (Number(metrics.totalMs ?? metrics.turnMs ?? 0) / 1000).toFixed(1) + " s";
+  const process = metrics.processReused ? "reaproveitado" : "iniciado";
+  const panel = $("metricsPanel");
+  panel.replaceChildren(node("span", "", "Primeira resposta: " + first));
+  panel.append(node("span", "", "Tempo total: " + total));
+  panel.append(node("span", "", "Processo: " + process));
+  $("metricsRow").hidden = false;
+  $("metricsToggle").hidden = false;
+  $("metricsToggle").title = "Mostrar métricas da última resposta";
+}
+
+$("metricsToggle").addEventListener("click", () => {
+  const expanded = $("metricsPanel").hidden;
+  $("metricsPanel").hidden = !expanded;
+  $("metricsToggle").setAttribute("aria-expanded", String(expanded));
+  $("metricsToggle").setAttribute("aria-label", expanded
+    ? "Ocultar métricas da última resposta"
+    : "Mostrar métricas da última resposta");
+});
+
+function resizeComposer() {
+  const textarea = $("message");
+  textarea.style.height = "auto";
+  textarea.style.height = Math.min(textarea.scrollHeight, 160) + "px";
+}
+
+$("message").addEventListener("input", () => {
+  resizeComposer();
+  updateComposer();
+});
+
+// Mensagem de voz: só dentro do app Android, que usa o reconhecimento de fala do próprio celular.
+// O texto entra na caixa para você conferir antes de enviar.
+(function setupVoiceInput() {
+  const bridge = window.PhoneCodeApp;
+  const button = $("voiceBtn");
+  if (!bridge || typeof bridge.listen !== "function") return;
+  if (typeof bridge.voiceAvailable === "function" && !bridge.voiceAvailable()) return;
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    button.classList.add("listening");
+    bridge.listen();
+  });
+  window.__phoneCodeVoice = (text, problem) => {
+    button.classList.remove("listening");
+    const box = $("message");
+    if (problem === "unavailable") {
+      addMessage("Este celular não tem reconhecimento de voz disponível. Você ainda pode usar o microfone do teclado.", "error");
+      return;
+    }
+    if (!text) return;
+    const current = box.value.trim();
+    box.value = (current ? current + " " : "") + String(text).trim();
+    resizeComposer();
+    updateComposer();
+    box.focus();
+  };
+})();
+
+async function streamChat(message, onEvent) {
+  let response;
+  try {
+    response = await fetch("/api/chat/stream", {
+      method: "POST",
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "Accept": "application/x-ndjson" },
+      body: JSON.stringify({ message })
+    });
+  } catch (error) {
+    if (error instanceof TypeError || error.name === "AbortError") error.connectionInterrupted = true;
+    throw error;
+  }
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new ApiError(data.error || "Não foi possível iniciar a tarefa.", response.status);
+  }
+  if (!response.body || !response.body.getReader) {
+    throw new Error("Este navegador não oferece suporte à transmissão de respostas. Atualize o navegador.");
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let completed = false;
+
+  function dispatch(line) {
+    if (!line.trim()) return;
+    let event;
+    try {
+      event = JSON.parse(line);
+    } catch {
+      return;
+    }
+    if (event.type === "error") throw new Error(event.message || "Falha durante a execução.");
+    if (event.type === "done") completed = true;
+    onEvent(event);
+  }
+
+  try {
+    while (true) {
+      const result = await reader.read();
+      if (result.done) break;
+      buffer += decoder.decode(result.value, { stream: true });
+      let newline;
+      while ((newline = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, newline);
+        buffer = buffer.slice(newline + 1);
+        dispatch(line);
+      }
+    }
+    buffer += decoder.decode();
+    if (buffer.trim()) dispatch(buffer);
+    if (!completed) {
+      const error = new Error("A transmissão foi interrompida antes da confirmação de conclusão.");
+      error.connectionInterrupted = true;
+      throw error;
+    }
+  } catch (error) {
+    try { await reader.cancel(); } catch { /* conexão já encerrada */ }
+    if (error instanceof TypeError || error.name === "AbortError") error.connectionInterrupted = true;
+    throw error;
+  }
+}
+
+function addInstructionRecovery(text, message, technicalDetail = "") {
+  const card = node("div", "msg error");
+  card.setAttribute("role", "alert");
+  card.append(node("div", "", message));
+  if (technicalDetail) {
+    card.append(node("div", "muted", "Detalhe técnico (para diagnóstico):"));
+    card.append(node("pre", "error-detail", technicalDetail));
+  }
+  if (!$("message").value.trim()) {
+    $("message").value = text;
+    resizeComposer();
+    updateComposer();
+    card.append(node("span", "muted", "A instrução original foi preservada no campo. A mensagem acima não comprova que o Codex a executou; ela não será reenviada automaticamente. Revise o resultado antes de tentar novamente."));
+  } else {
+    const restore = node("button", "reconnect-btn", "Restaurar instrução no campo");
+    restore.type = "button";
+    restore.addEventListener("click", () => {
+      if (!$("message").value.trim()) {
+        $("message").value = text;
+        resizeComposer();
+        updateComposer();
+        $("message").focus();
+        restore.textContent = "Instrução restaurada";
+        restore.disabled = true;
+      } else {
+        restore.textContent = "O campo já contém um rascunho";
+      }
+    });
+    card.append(restore);
+    card.append(node("span", "muted", `O ${agentLabel} não confirmou a conclusão desta instrução. O texto original foi preservado sem reenvio automático.`));
+  }
+  $("messages").appendChild(card);
+  card.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+$("chatForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const text = $("message").value.trim();
+  if (!text || !connected || !codexAvailable || sending) return;
+
+  addMessage(text, "user");
+  $("message").value = "";
+  resizeComposer();
+  sending = true;
+  updateComposer();
+  $("status").textContent = `O ${agentLabel} está preparando a tarefa...`;
+  $("metricsPanel").hidden = true;
+  $("metricsToggle").setAttribute("aria-expanded", "false");
+  $("metricsToggle").setAttribute("aria-label", "Mostrar métricas da última resposta");
+
+  const pending = node("div", "msg assistant", `Conectando ao ${agentLabel}...`);
+  $("messages").appendChild(pending);
+  let receivedText = false;
+  let recovery = null;
+
+  try {
+    await streamChat(text, eventData => {
+      if (eventData.type === "status") {
+        $("status").textContent = eventData.message || `O ${agentLabel} está trabalhando...`;
+        if (!receivedText && pending.textContent === `Conectando ao ${agentLabel}...`) {
+          pending.textContent = "Aguardando a primeira resposta...";
+        }
+      } else if (eventData.type === "delta" && typeof eventData.text === "string") {
+        if (!receivedText) {
+          pending.textContent = "";
+          receivedText = true;
+        }
+        $("status").textContent = "Resposta em andamento...";
+        pending.textContent += eventData.text;
+        pending.scrollIntoView({ behavior: "smooth", block: "end" });
+      } else if (eventData.type === "metrics") {
+        showMetrics(eventData.metrics || {});
+        $("status").textContent = "Tarefa concluída.";
+      }
+    });
+
+    if (!receivedText) pending.textContent = `O ${agentLabel} concluiu a tarefa sem enviar texto.`;
+    if (!$("status").textContent) $("status").textContent = "Concluído.";
+  } catch (error) {
+    if (receivedText) {
+      pending.classList.add("partial");
+      pending.append(node("span", "muted", "Resposta parcial — a transmissão foi interrompida."));
+    } else {
+      pending.remove();
+    }
+
+    const details = error.connectionInterrupted
+      ? `A conexão foi interrompida. O ${agentLabel} pode ter continuado a executar a instrução no computador. O resultado não está confirmado; confira o computador e os arquivos antes de tentar novamente.`
+      : `O PhoneCóde recebeu a instrução, mas o ${agentLabel} não confirmou sua conclusão. Confira o detalhe técnico abaixo antes de tentar novamente.`;
+    const technicalDetail = String(error && error.message ? error.message : error || "Erro sem detalhes.")
+      .replace(/[\r\n]+/g, " ")
+      .slice(0, 1200);
+    recovery = { text, message: details, technicalDetail };
+    $("status").textContent = "Falha na tarefa; a instrução foi preservada e não será reenviada.";
+
+    if (error.status === 401 || error.connectionInterrupted) await checkConnection();
+  } finally {
+    sending = false;
+    updateComposer();
+    if (connected) {
+      try { await restoreConversation(true); }
+      catch (historyError) { if (historyError.status === 401) await checkConnection(); }
+    }
+    // restoreConversation() replaces the message list from server history.
+    // Render the diagnostic only after that refresh so the failure is not
+    // immediately erased while the original instruction is restored to draft.
+    if (recovery) addInstructionRecovery(recovery.text, recovery.message, recovery.technicalDetail);
+    if (document.visibilityState === "visible") $("message").focus();
+  }
+});
+
+$("reconnect").addEventListener("click", () => checkConnection({ manual: true }));
+$("scanQr").addEventListener("click", openQrScanner);
+if (window.PhoneCodeApp) { const tip = $("installTip"); if (tip) tip.hidden = true; }
+(function setupUpdater() {
+  const state = $("updateState"), check = $("updateCheck"), apply = $("updateApply");
+  const say = (text) => { state.textContent = text; };
+  function describe(data) {
+    if (data.phase === "error") return say(data.message);
+    if (data.updateAvailable) {
+      const build = data.latest && data.latest.build ? ` (compilação ${data.latest.build})` : "";
+      apply.hidden = false;
+      return say(`Há uma versão nova para instalar${build}.`);
+    }
+    apply.hidden = true;
+    say(data.updateAvailable === false ? "O computador já está na versão mais nova." : "");
+  }
+  check.addEventListener("click", async () => {
+    check.disabled = true; say("Procurando atualização…");
+    try { describe(await api("/api/admin/update", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "check" }) })); }
+    catch (error) { say(error.message); }
+    finally { check.disabled = false; }
+  });
+  apply.addEventListener("click", async () => {
+    apply.disabled = true; check.disabled = true; say("Baixando a versão nova…");
+    try {
+      await api("/api/admin/update", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "apply" }) });
+    } catch (error) { say(error.message); apply.disabled = false; check.disabled = false; return; }
+    let restarting = false;
+    for (let i = 0; i < 150; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      try {
+        const data = await api("/api/admin/update");
+        if (data.phase === "error") { say(data.message); break; }
+        if (restarting || data.phase === "idle") { say("Pronto: o PhoneCóde foi atualizado."); setTimeout(() => location.reload(), 1500); return; }
+        say(data.message || "Atualizando…");
+      } catch (error) {
+        restarting = true; say("Reiniciando o PhoneCóde no computador…");
+      }
+    }
+    apply.disabled = false; check.disabled = false;
+  });
+})();
+(function setupAppNotifications() {
+  const bridge = window.PhoneCodeApp;
+  if (!bridge || typeof bridge.notificationsEnabled !== "function") return;
+  $("appNotifyBlock").hidden = false;
+  function render(state) {
+    const on = state ? state === "on" : bridge.notificationsEnabled();
+    $("appNotifyToggle").textContent = on ? "Desativar avisos" : "Ativar avisos";
+    $("appNotifyBattery").hidden = !on;
+    $("appNotifyState").textContent = state === "denied"
+      ? "O Android bloqueou as notificações do PhoneCóde. Permita em Configurações → Apps → PhoneCóde → Notificações e tente de novo."
+      : on
+        ? "Avisos ligados. Se os avisos atrasarem com a tela apagada, use o botão abaixo e deixe o PhoneCóde sem restrição de bateria."
+        : "Avisos desligados.";
+  }
+  window.__phoneCodeNotify = render;
+  $("appNotifyToggle").addEventListener("click", () => bridge.setNotifications(!bridge.notificationsEnabled()));
+  $("appNotifyBattery").addEventListener("click", () => bridge.openBatterySettings());
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+  render();
+})();
+$("scannerClose").addEventListener("click", () => closeQrScanner());
+$("scannerCancel").addEventListener("click", () => closeQrScanner());
+$("scannerRetry").addEventListener("click", openQrScanner);
+$("pairDeviceName").addEventListener("change", () => {
+  const name = $("pairDeviceName").value.trim();
+  if (name) {
+    try { localStorage.setItem("ycp_device_name", name); } catch (_) {}
+  }
+});
+applyUiPreferences();
+loadSavedDeviceName();
+window.addEventListener("pagehide", () => closeQrScanner());
+
+window.addEventListener("offline", () => {
+  connected = false;
+  codexAvailable = false;
+  setConnectionState(
+    "offline",
+    "Sem rede",
+    "O celular ficou sem conexão de rede. Quando voltar, tentarei reconectar automaticamente."
+  );
+  updateComposer();
+  scheduleConnectionCheck();
+});
+
+window.addEventListener("online", () => {
+  reconnectAttempts = 0;
+  checkConnection({ manual: true });
+});
+
+window.addEventListener("pageshow", () => checkConnection());
+document.addEventListener("visibilitychange", () => {
+  scheduleConnectionCheck();
+  scheduleApprovalsRefresh();
+  if (document.visibilityState === "visible") checkConnection();
+});
+
+checkConnection();
+scheduleApprovalsRefresh();
+</script></body></html>

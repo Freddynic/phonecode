@@ -1,0 +1,104 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// A senha da chave de assinatura vem de um segredo do GitHub (ANDROID_SIGNING_PASSWORD); nunca fica no código.
+def signingPassword = System.getenv('PHONECODE_SIGNING_PASSWORD')
+
+android {
+    namespace 'com.phonecode.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.phonecode.app'
+        minSdk 29
+        targetSdk 34
+        // O GitHub passa o número da compilação para que cada APK novo possa atualizar o anterior.
+        versionCode = (project.findProperty('appVersionCode') ?: '1') as Integer
+        versionName '0.14.0'
+    }
+
+    // Duas versões do mesmo código:
+    // little = PhoneCodeLittle (chat em modo web, leve); full = PhoneCode (visual nativo + HeyPhone).
+    flavorDimensions 'edition'
+    productFlavors {
+        little {
+            dimension 'edition'
+            applicationIdSuffix '.little'
+        }
+        full {
+            dimension 'edition'
+            ndk {
+                // Reconhecimento do HeyPhone (Vosk): só celulares ARM, que são quase todos.
+                abiFilters 'arm64-v8a', 'armeabi-v7a'
+            }
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (signingPassword) {
+                // A chave fica no repositório, mas cifrada: sem a senha ela não serve para nada.
+                storeFile file('phonecode-release.p12')
+                storeType 'pkcs12'
+                storePassword signingPassword
+                keyAlias 'phonecode'
+                keyPassword signingPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingPassword) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    buildFeatures {
+        compose true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion '1.5.14'
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // Leitor de QR Code (não depende dos Serviços do Google Play).
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    implementation 'com.google.zxing:core:3.5.3'
+
+    // PhoneCode: tela nativa (Jetpack Compose).
+    fullImplementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+    fullImplementation platform('androidx.compose:compose-bom:2024.06.00')
+    fullImplementation 'androidx.compose.ui:ui'
+    fullImplementation 'androidx.compose.foundation:foundation'
+    fullImplementation 'androidx.compose.animation:animation'
+    fullImplementation 'androidx.compose.material3:material3'
+    fullImplementation 'androidx.activity:activity-compose:1.9.0'
+    fullImplementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2'
+    fullImplementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.2'
+    fullImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+
+    // PhoneCode: HeyPhone (reconhecimento de voz no próprio celular, sem internet).
+    fullImplementation 'com.alphacephei:vosk-android:0.3.47@aar'
+    fullImplementation 'net.java.dev.jna:jna:5.13.0@aar'
+}

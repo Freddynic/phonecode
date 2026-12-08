@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="phonecode_bg">#10131B</color>
+    <color name="ic_launcher_background">#4568E8</color>
+
+    <style name="AppTheme" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/phonecode_bg</item>
+        <item name="android:statusBarColor">@color/phonecode_bg</item>
+        <item name="android:navigationBarColor">@color/phonecode_bg</item>
+    </style>
+</resources>

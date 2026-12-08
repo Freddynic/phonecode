@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phonecode"
+version = "0.14.0"
+description = "PhoneCóde — Linux-first mobile control plane for AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "PolyForm-Noncommercial-1.0.0" }
+authors = [{ name = "PhoneCóde contributors" }]
+dependencies = ["qrcode>=7.4", "python-xlib>=0.33"]
+
+[project.scripts]
+phonecode = "codphone.app:main"
+# Transitional command aliases from the previous product names.
+codphone = "codphone.app:main"
+yourcodexphone = "codphone.app:main"
+
+[tool.setuptools.packages.find]
+include = ["codphone*", "phonecode*", "yourcodexphone*"]
+
+[tool.setuptools.package-data]
+codphone = ["web/*.html", "web/*.png", "web/*.webmanifest"]

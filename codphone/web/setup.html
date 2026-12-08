@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light"><title>Primeiro acesso — PhoneCóde</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark;background:#10131b;color:#edf0f7}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:14px;background:radial-gradient(ellipse at top,#20283a 0,#10131b 62%)}main{width:min(620px,100%);margin:0 auto;background:#1b2230;border:1px solid #354157;border-radius:22px;padding:20px;box-shadow:0 18px 60px #0005}.brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}.mark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#5479f5,#8359d9);font-weight:800}.brand h1{font-size:1.2rem;margin:0}.lead{color:#b7c1d4;line-height:1.5;font-size:.9rem;margin:8px 0 14px}
+details.path{border:1px solid #354157;background:#151c28;border-radius:14px;margin-top:11px}details.path[open]{border-color:#4568e8}summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px}summary::-webkit-details-marker{display:none}summary::after{content:"\25BE";margin-left:auto;color:#96a6c1;font-size:1.1rem;line-height:1;flex:0 0 auto}details[open]>summary::after{content:"\25B4"}.sum-title{font-size:1rem;font-weight:700}.sum-sub{display:block;color:#b7c1d4;font-size:.8rem;line-height:1.4;margin-top:3px;font-weight:400}.badge{display:inline-block;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}.badge.fast{background:#1f3b2e;color:#8fe0b2}.badge.safe{background:#22304f;color:#a9c0ff}.body{padding:0 14px 14px}
+.step{border:1px solid #2c374b;background:#10161f;border-radius:12px;padding:12px;margin-top:10px}.step-head{display:flex;align-items:center;gap:9px}.number{width:25px;height:25px;flex:0 0 25px;border-radius:50%;display:grid;place-items:center;background:#30436b;color:#dce7ff;font-size:.76rem;font-weight:800}.step h2{font-size:.94rem;margin:0}.step p,.step li{color:#b7c1d4;font-size:.82rem;line-height:1.5}.step p{margin:8px 0}.step ol{padding-left:20px;margin:8px 0}.fingerprint{font-family:ui-monospace,monospace;font-size:.78rem;line-height:1.55;overflow-wrap:anywhere;background:#0d121b;border:1px solid #3a465d;padding:11px;border-radius:10px;user-select:all}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:11px}a.btn{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;color:white;background:#4568e8;padding:11px 14px;border-radius:10px;font-weight:650;font-size:.86rem}.qr{display:block;width:min(150px,54vw);height:auto;margin:12px auto 4px;background:#fff;padding:8px;border-radius:12px}.qr-note{text-align:center;font-size:.72rem!important;color:#96a6c1!important}
+.warn{background:#332b1c;border:1px solid #725a2d;border-radius:11px;padding:11px;margin-top:12px;color:#f3d18c;font-size:.8rem;line-height:1.5}.info{background:#16253a;border:1px solid #2f4a73;border-radius:11px;padding:11px;margin-top:12px;color:#bcd0f3;font-size:.8rem;line-height:1.5}.faq{margin-top:12px}.faq dt{font-weight:650;font-size:.82rem;margin-top:10px}.faq dd{margin:4px 0 0;color:#b7c1d4;font-size:.8rem;line-height:1.5}.tip{background:#332b1c;border:1px solid #725a2d;border-radius:11px;padding:11px;margin-top:12px;color:#f3d18c;font-size:.8rem;line-height:1.5}.foot{border-top:1px solid #354157;margin-top:14px;padding-top:12px;color:#96a6c1;font-size:.74rem;line-height:1.5}a{color:#a9c0ff}@media(max-width:480px){body{padding:8px}main{padding:15px;border-radius:17px}.body{padding:0 10px 12px}}
+</style></head>
+<body><main>
+<div class="brand"><span class="mark">CP</span><h1>Vamos conectar seu celular</h1></div>
+<p class="lead">Você só faz isso uma vez neste celular. Escolha um dos dois caminhos abaixo. O celular e o computador precisam estar na mesma rede Wi-Fi, e o navegador mais indicado é o Chrome.</p>
+
+<details class="path" id="rapido">
+  <summary><span><span class="sum-title">Caminho rápido</span><span class="badge fast">cerca de 1 minuto</span><span class="sum-sub">Não instala nada. O navegador mostra um aviso e você toca em Continuar. Indicado para a rede da sua casa.</span></span></summary>
+  <div class="body">
+    <section class="step">
+      <div class="step-head"><span class="number">1</span><h2>Abra o link de pareamento</h2></div>
+      <p>Aponte a câmera do celular para o QR Code que aparece na tela do computador e abra o link. Se você iniciou pelo terminal, abra o link HTTPS de pareamento que ele mostra.</p>
+    </section>
+    <section class="step">
+      <div class="step-head"><span class="number">2</span><h2>Passe pelo aviso do navegador</h2></div>
+      <p>Vai aparecer uma tela como <strong>“Sua conexão não é particular”</strong>. Toque em <strong>Avançado</strong> e depois em <strong>Continuar</strong> para o endereço do computador. Os nomes podem variar um pouco conforme o navegador.</p>
+      <p>O aviso aparece porque o PhoneCóde usa um certificado criado no seu próprio computador, que o navegador ainda não conhece.</p>
+    </section>
+    <section class="step">
+      <div class="step-head"><span class="number">3</span><h2>Conecte este celular</h2></div>
+      <p>Escolha um nome para o celular e toque em <strong>Conectar este celular</strong>. Pronto.</p>
+    </section>
+    <div class="warn"><strong>Leia antes de usar este caminho.</strong> A conexão continua criptografada, mas o celular não consegue confirmar que está falando com o seu computador e não com outro aparelho da mesma rede. Use somente na rede da sua casa ou de alguém em quem você confia. Não use em Wi-Fi público. O navegador pode voltar a mostrar o aviso de tempos em tempos: é só repetir o passo 2. Para nunca mais ver o aviso, use o caminho seguro.</div>
+  </div>
+</details>
+
+<details class="path" id="seguro">
+  <summary><span><span class="sum-title">Caminho seguro</span><span class="badge safe">cerca de 5 minutos</span><span class="sum-sub">Instala um certificado. O celular confirma que está falando com o seu computador e o aviso nunca mais aparece.</span></span></summary>
+  <div class="body">
+    <div class="info">Desde o Android 11, nenhum site consegue instalar o certificado sozinho. Por isso este caminho tem passos manuais nas configurações do celular.</div>
+    <section class="step">
+      <div class="step-head"><span class="number">1</span><h2>Confirme a identidade do computador</h2></div>
+      <p>Compare a impressão digital abaixo com a que aparece no terminal Linux. Só continue se os dois valores forem iguais.</p>
+      <div class="fingerprint">{{FINGERPRINT}}</div>
+    </section>
+    <section class="step">
+      <div class="step-head"><span class="number">2</span><h2>Instale o certificado no Android</h2></div>
+      <p>O certificado permite que o navegador reconheça a conexão HTTPS local do PhoneCóde. Ele é público; a chave privada permanece no computador.</p>
+      <div class="actions"><a class="btn" href="/ca.crt">Baixar certificado Android</a></div>
+      <ol>
+        <li>Toque em <strong>Baixar certificado Android</strong>. O arquivo se chama <strong>PhoneCode-Local-CA.crt</strong>.</li>
+        <li>Abra as <strong>Configurações</strong> do Android e use a busca (lupa) para procurar por <strong>certificado</strong>. Toque em <strong>Instalar certificado</strong> ou <strong>Certificado de CA</strong>. Em muitos celulares o caminho é Segurança, depois Mais configurações de segurança, depois Criptografia e credenciais, depois Instalar um certificado.</li>
+        <li>Escolha <strong>Certificado de CA</strong> (não escolha “Certificado de VPN e apps”).</li>
+        <li>O Android vai avisar que o certificado pode permitir monitorar a rede. Esse aviso é padrão para qualquer certificado de CA. Toque em <strong>Instalar mesmo assim</strong> somente se a impressão digital do passo 1 conferiu.</li>
+        <li>Abra o menu (três linhas ou três pontos) do seletor de arquivos, entre em <strong>Downloads</strong> e toque em <strong>PhoneCode-Local-CA.crt</strong>. Se o Android pedir para criar um bloqueio de tela (PIN, padrão ou senha), crie: é exigência do Android.</li>
+      </ol>
+    </section>
+    <section class="step">
+      <div class="step-head"><span class="number">3</span><h2>Conecte ao PhoneCóde</h2></div>
+      <p><strong>Se iniciou pelo modo Headless:</strong> volte ao terminal SSH e abra no navegador o link HTTPS de pareamento que aparece logo abaixo do link de configuração. O link contém um código secreto de uso único e expira em até 15 minutos.</p>
+      <p><strong>Se iniciou no modo desktop:</strong> escaneie o QR de pareamento exibido na tela do computador depois de confiar no certificado.</p>
+      <p>Ao abrir a página de pareamento, escolha um nome para identificar este aparelho e toque em <strong>Conectar este celular</strong>.</p>
+      <p>Endereço HTTPS do computador: <a href="{{HTTPS_URL}}">{{HTTPS_URL}}</a> (disponível depois de confiar no certificado).</p>
+      <img class="qr" src="/setup-qr.svg" alt="QR Code para abrir novamente esta página de configuração">
+      <p class="qr-note">Este QR abre somente esta página de configuração, não pareia o aparelho.</p>
+    </section>
+    <dl class="faq">
+      <dt>Não encontro “Instalar certificado”</dt>
+      <dd>Use a busca das Configurações e digite “certificado”. O nome muda conforme a marca do celular.</dd>
+      <dt>O arquivo não aparece na lista</dt>
+      <dd>Abra o menu do seletor de arquivos e escolha “Downloads”. Se ainda não aparecer, volte ao passo 2 e baixe de novo.</dd>
+      <dt>O aviso continua depois de instalar</dt>
+      <dd>Feche o navegador por completo e abra de novo. Confira se escolheu “Certificado de CA” e use o Chrome.</dd>
+    </dl>
+  </div>
+</details>
+
+<div class="tip"><strong>Importante:</strong> não compartilhe o link HTTPS de pareamento nem a impressão digital sem verificar a origem. Não instale certificados recebidos de pessoas ou servidores desconhecidos.</div>
+<div class="foot">O endereço HTTP desta página serve somente a configuração e o download do certificado público. Ele não recebe mensagens, sessões, comandos ou credenciais do agente. O PhoneCóde continua funcionando no Linux e precisa ser iniciado manualmente pelo usuário.</div>
+</main></body></html>

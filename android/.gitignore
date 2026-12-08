@@ -1,0 +1,6 @@
+
+# Modelo de voz do HeyPhone: o GitHub baixa na hora de compilar.
+app/src/full/assets/model-pt/
+
+# Chave de assinatura do app: só nos segredos do GitHub.
+app/phonecode-release.p12
