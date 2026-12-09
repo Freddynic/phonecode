@@ -313,6 +313,9 @@ def create_handler(
                 self.send_response(204)
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
+            elif path in ("/i18n/en.json", "/i18n/es.json"):
+                # Traduções da página (públicas, sem dados do usuário).
+                self._static(path[1:], "application/json; charset=utf-8")
             elif path == "/manifest.webmanifest":
                 self._static("manifest.webmanifest", "application/manifest+json; charset=utf-8")
             elif path in {"/icon-192.png", "/icon-512.png"}:

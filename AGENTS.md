@@ -35,4 +35,8 @@ Controla o Codex ou o Claude Code do computador Linux pelo celular, na rede Wi-F
 - O app deve continuar fácil para leigos. Opções ficam em Ajustes, não na tela do chat.
 - Botões novos no app nativo precisam de nome para o TalkBack (`Modifier.a11yButton(...)`; enfeites com
   `Modifier.decorative()`). Opções de acessibilidade ficam na seção **Assist** dos Ajustes.
+- Idiomas: português (padrão), inglês e espanhol, conforme o idioma do celular. Frase nova no app vai em
+  `tr("...")`/`trf("... {0}", x)` (Kotlin) ou `I18n.t(...)` (Java), com tradução em `i18n/app.en.json` e
+  `i18n/app.es.json`; textos da página em `i18n/web.*.json`; mensagens do PC para o celular em
+  `i18n/server.*.json`. Depois rode `python3 scripts/build_i18n.py`.
 - Recursos que dão mais poder sobre o PC (mouse/teclado, comandos) vêm desligados ou pedem autorização no celular.

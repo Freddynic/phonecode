@@ -418,6 +418,75 @@ html[data-theme="light"] .link-btn{color:#3956c9}
   </section>
 </div>
 <script>
+(function setupI18n() {
+  // Traduz a página para o idioma do celular (inglês ou espanhol); português é o padrão.
+  const lang = (navigator.language || "pt").slice(0, 2).toLowerCase();
+  if (lang !== "en" && lang !== "es") return;
+  document.documentElement.lang = lang;
+  let dict = null;
+  let patterns = [];
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const tr = (text) => {
+    if (!dict || !text) return text;
+    const trimmed = text.trim();
+    if (!trimmed) return text;
+    let out = dict[trimmed];
+    if (out === undefined) {
+      for (const [re, order, value] of patterns) {
+        const m = trimmed.match(re);
+        if (!m) continue;
+        out = value;
+        order.forEach((n, i) => { out = out.split("{" + n + "}").join(m[i + 1]); });
+        break;
+      }
+    }
+    return out === undefined ? text : text.replace(trimmed, out);
+  };
+  const skip = (el) => el.closest && el.closest(".msg.user, .msg.assistant, pre, code, textarea, script, style");
+  const translate = (node) => {
+    if (node.nodeType === 3) {
+      if (node.parentElement && skip(node.parentElement)) return;
+      const t = tr(node.nodeValue);
+      if (t !== node.nodeValue) node.nodeValue = t;
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    for (const attr of ["placeholder", "aria-label", "title"]) {
+      if (node.hasAttribute(attr)) {
+        const value = node.getAttribute(attr);
+        const t = tr(value);
+        if (t !== value) node.setAttribute(attr, t);
+      }
+    }
+    if (skip(node)) return;
+    node.childNodes.forEach(translate);
+  };
+  window.__tr = tr;
+  const nativeConfirm = window.confirm.bind(window);
+  const nativeAlert = window.alert.bind(window);
+  window.confirm = (message) => nativeConfirm(tr(String(message)));
+  window.alert = (message) => nativeAlert(tr(String(message)));
+  fetch("/i18n/" + lang + ".json").then((r) => r.json()).then((data) => {
+    dict = data;
+    patterns = Object.keys(data).filter((k) => k.includes("{0}")).map((key) => {
+      const order = [];
+      const source = key.split(/\{(\d)\}/).map((part, i) => {
+        if (i % 2) { order.push(Number(part)); return "(.+?)"; }
+        return escape(part);
+      }).join("");
+      return [new RegExp("^" + source + "$", "s"), order, data[key]];
+    });
+    translate(document.body);
+    new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === "childList") m.addedNodes.forEach(translate);
+        else translate(m.target);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
+  }).catch(() => {});
+})();
+</script>
+<script>
 "use strict";
 
 const $ = id => document.getElementById(id);

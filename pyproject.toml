@@ -22,4 +22,4 @@ yourcodexphone = "codphone.app:main"
 include = ["codphone*", "phonecode*", "yourcodexphone*"]
 
 [tool.setuptools.package-data]
-codphone = ["web/*.html", "web/*.png", "web/*.webmanifest"]
+codphone = ["web/*.html", "web/*.png", "web/*.webmanifest", "web/i18n/*.json"]

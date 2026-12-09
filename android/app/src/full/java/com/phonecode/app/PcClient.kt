@@ -116,7 +116,7 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
             NativeSession.storeFrom(context, connection)
             val json = parse(text)
             if (status >= 400) {
-                throw ApiException(status, json.str("error", "Erro $status do computador."))
+                throw ApiException(status, I18n.server(json.str("error", trf("Erro {0} do computador.", status))))
             }
             return json
         } catch (e: IOException) {
@@ -199,7 +199,7 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
             val status = connection.responseCode
             if (status >= 400) {
                 val json = parse(readText(connection.errorStream))
-                throw ApiException(status, json.str("error", "Não foi possível iniciar a tarefa."))
+                throw ApiException(status, I18n.server(json.str("error", tr("Não foi possível iniciar a tarefa."))))
             }
             var completed = false
             BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
@@ -212,7 +212,7 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
                         continue
                     }
                     val type = event.str("type")
-                    if (type == "error") throw TaskFailedException(event.str("message", "Falha durante a execução."))
+                    if (type == "error") throw TaskFailedException(I18n.server(event.str("message", tr("Falha durante a execução."))))
                     if (type == "done") completed = true
                     onEvent(event)
                 }

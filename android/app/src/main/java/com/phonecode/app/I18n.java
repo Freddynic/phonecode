@@ -113,6 +113,54 @@ public final class I18n {
         return value != null ? value : pt;
     }
 
+    private static volatile java.util.List<Object[]> patterns;
+    private static volatile String patternsFor;
+
+    /**
+     * Traduz uma mensagem que veio do computador: primeiro a frase exata, depois frases com partes variáveis
+     * (chaves com {0}, {1}…). Sem tradução, devolve a mensagem como veio.
+     */
+    public static String server(String message) {
+        if (message == null || message.isEmpty()) return message;
+        Map<String, String> map = table();
+        String exact = map.get(message);
+        if (exact != null) return exact;
+        if (map.isEmpty()) return message;
+        String lang = language();
+        if (patterns == null || !lang.equals(patternsFor)) {
+            java.util.List<Object[]> list = new java.util.ArrayList<>();
+            for (Map.Entry<String, String> entry : map.entrySet()) {
+                String key = entry.getKey();
+                if (!key.contains("{0}")) continue;
+                StringBuilder regex = new StringBuilder("^");
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\{(\\d)\\}").matcher(key);
+                int last = 0;
+                java.util.List<Integer> order = new java.util.ArrayList<>();
+                while (m.find()) {
+                    regex.append(java.util.regex.Pattern.quote(key.substring(last, m.start()))).append("(.+?)");
+                    order.add(Integer.parseInt(m.group(1)));
+                    last = m.end();
+                }
+                regex.append(java.util.regex.Pattern.quote(key.substring(last))).append("$");
+                list.add(new Object[]{java.util.regex.Pattern.compile(regex.toString(), java.util.regex.Pattern.DOTALL), order, entry.getValue()});
+            }
+            patterns = list;
+            patternsFor = lang;
+        }
+        for (Object[] item : patterns) {
+            java.util.regex.Matcher m = ((java.util.regex.Pattern) item[0]).matcher(message);
+            if (!m.matches()) continue;
+            @SuppressWarnings("unchecked")
+            java.util.List<Integer> order = (java.util.List<Integer>) item[1];
+            String out = (String) item[2];
+            for (int i = 0; i < order.size(); i++) {
+                out = out.replace("{" + order.get(i) + "}", m.group(i + 1));
+            }
+            return out;
+        }
+        return message;
+    }
+
     /** Traduz uma frase com marcadores {0}, {1}… e troca pelos valores. */
     public static String f(String pt, Object... args) {
         String text = t(pt);

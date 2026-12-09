@@ -161,7 +161,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 val agent = status.optJSONObject("agent")
                 val agentStatus = agent?.optJSONObject("status")
                 val available = agentStatus?.optBoolean("available", true) ?: true
-                val message = agentStatus?.str("message")?.ifEmpty { null }
+                val message = agentStatus?.str("message")?.ifEmpty { null }?.let { I18n.server(it) }
                 val agentName = agent?.str("name")?.ifEmpty { null } ?: "Codex"
                 val agentList = mutableListOf<AgentOption>()
                 val rawAgents = status.optJSONArray("agents")
@@ -174,7 +174,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                                 id = a.str("id"),
                                 name = a.str("name"),
                                 available = st?.optBoolean("available", true) ?: true,
-                                message = st?.str("message")?.ifEmpty { null },
+                                message = st?.str("message")?.ifEmpty { null }?.let { I18n.server(it) },
                                 active = a.optBoolean("active", false),
                             )
                         )
@@ -270,7 +270,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 io {
                     pc.streamChat(clean) { event ->
                         when (event.str("type")) {
-                            "status" -> _state.update { it.copy(status = event.str("message", "Trabalhando…")) }
+                            "status" -> _state.update { it.copy(status = I18n.server(event.str("message", tr("Trabalhando…")))) }
                             "delta" -> {
                                 val piece = event.str("text")
                                 if (piece.isNotEmpty()) {
@@ -471,7 +471,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     loaded = true,
                     enabled = json.optBoolean("enabled", false),
                     available = json.optBoolean("available", true),
-                    message = json.str("message").ifEmpty { null },
+                    message = json.str("message").ifEmpty { null }?.let { I18n.server(it) },
                 )
             )
         }
@@ -587,7 +587,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Atualizar o PhoneCóde do computador ----
 
     private fun describeUpdate(json: JSONObject): UpdateUi {
-        if (json.str("phase") == "error") return UpdateUi(text = json.str("message"))
+        if (json.str("phase") == "error") return UpdateUi(text = I18n.server(json.str("message")))
         if (json.optBoolean("updateAvailable", false)) {
             val build = json.optJSONObject("latest")?.optInt("build", 0) ?: 0
             return UpdateUi(text = tr("Há uma versão nova para instalar") + (if (build > 0) trf(" (compilação {0}).", build) else "."), canApply = true)
@@ -625,7 +625,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     val json = io { pc.updateStatus() }
                     val phase = json.str("phase")
                     if (phase == "error") {
-                        _state.update { it.copy(update = UpdateUi(text = json.str("message"))) }
+                        _state.update { it.copy(update = UpdateUi(text = I18n.server(json.str("message")))) }
                         return@launch
                     }
                     if (restarting || phase == "idle") {
@@ -633,7 +633,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                         refresh()
                         return@launch
                     }
-                    _state.update { it.copy(update = UpdateUi(busy = true, text = json.str("message", "Atualizando…"))) }
+                    _state.update { it.copy(update = UpdateUi(busy = true, text = I18n.server(json.str("message", tr("Atualizando…"))))) }
                 } catch (e: ConnectionLostException) {
                     restarting = true
                     _state.update { it.copy(update = UpdateUi(busy = true, text = tr("Reiniciando o PhoneCóde no computador…"))) }
@@ -678,8 +678,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 ApprovalItem(
                     id = id,
                     kind = item.str("kind"),
-                    title = item.str("title"),
-                    reason = item.str("reason"),
+                    title = I18n.server(item.str("title")),
+                    reason = I18n.server(item.str("reason")),
                     command = item.str("command"),
                     cwd = item.str("cwd"),
                     target = item.str("target"),
