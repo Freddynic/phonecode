@@ -91,9 +91,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val SUGGESTIONS = listOf(
-    "Resuma o que há nesta pasta",
-    "Crie um arquivo notas.txt com uma lista de tarefas",
-    "Explique este projeto como se eu fosse iniciante",
+    tr("Resuma o que há nesta pasta"),
+    tr("Crie um arquivo notas.txt com uma lista de tarefas"),
+    tr("Explique este projeto como se eu fosse iniciante"),
 )
 
 @Composable
@@ -139,22 +139,22 @@ fun ChatScreen(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (state.phase) {
                     Phase.Loading -> CenterMessage(
-                        title = "Conectando ao computador…",
-                        text = "Isso leva só um instante.",
+                        title = tr("Conectando ao computador…"),
+                        text = tr("Isso leva só um instante."),
                         working = true,
                     )
                     Phase.Offline -> CenterMessage(
-                        title = "Sem conexão com o computador",
-                        text = state.notice ?: "Confira se o PhoneCóde está aberto e se o celular está no mesmo Wi-Fi.",
-                        actionLabel = "Tentar de novo",
+                        title = tr("Sem conexão com o computador"),
+                        text = state.notice ?: tr("Confira se o PhoneCóde está aberto e se o celular está no mesmo Wi-Fi."),
+                        actionLabel = tr("Tentar de novo"),
                         onAction = { vm.refresh() },
-                        secondLabel = "Escanear QR do computador",
+                        secondLabel = tr("Escanear QR do computador"),
                         onSecond = onScan,
                     )
                     Phase.NeedsPairing -> CenterMessage(
-                        title = "Conectar ao computador",
-                        text = state.notice ?: "Abra o PhoneCóde no computador e escaneie o QR Code que aparece na tela.",
-                        actionLabel = "Escanear QR do computador",
+                        title = tr("Conectar ao computador"),
+                        text = state.notice ?: tr("Abra o PhoneCóde no computador e escaneie o QR Code que aparece na tela."),
+                        actionLabel = tr("Escanear QR do computador"),
                         onAction = onScan,
                     )
                     Phase.Ready -> Conversation(
@@ -205,7 +205,7 @@ private fun Header(state: ChatUiState, onOpenSettings: () -> Unit, onOpenTouchpa
         state.sending -> Palette.Warn
         else -> Palette.Good
     }
-    val folder = state.workspace.trimEnd('/').substringAfterLast('/').ifEmpty { "sem pasta" }
+    val folder = state.workspace.trimEnd('/').substringAfterLast('/').ifEmpty { tr("sem pasta") }
     Row(
         Modifier
             .fillMaxWidth()
@@ -217,7 +217,7 @@ private fun Header(state: ChatUiState, onOpenSettings: () -> Unit, onOpenTouchpa
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PulseDot(dotColor, pulsing = state.sending)
                 AnimatedContent(
-                    targetState = if (state.sending) state.status.ifEmpty { "Trabalhando…" } else "Pasta: $folder",
+                    targetState = if (state.sending) state.status.ifEmpty { "Trabalhando…" } else trf("Pasta: {0}", folder),
                     transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
                     label = "subtitle",
                 ) { text ->
@@ -238,7 +238,7 @@ private fun Header(state: ChatUiState, onOpenSettings: () -> Unit, onOpenTouchpa
                     .size(44.dp)
                     .clip(CircleShape)
                     .background(Palette.Surface.copy(alpha = 0.8f))
-                    .a11yButton("Mouse e teclado do computador")
+                    .a11yButton(tr("Mouse e teclado do computador"))
                     .clickable(onClick = onOpenTouchpad),
                 contentAlignment = Alignment.Center,
             ) {
@@ -251,7 +251,7 @@ private fun Header(state: ChatUiState, onOpenSettings: () -> Unit, onOpenTouchpa
                 .size(44.dp)
                 .clip(CircleShape)
                 .background(Palette.Surface.copy(alpha = 0.8f))
-                .a11yButton("Ajustes")
+                .a11yButton(tr("Ajustes"))
                 .clickable(onClick = onOpenSettings),
             contentAlignment = Alignment.Center,
         ) {
@@ -385,14 +385,14 @@ private fun Conversation(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(state.notice ?: "", color = Palette.Text, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    TextButton(onClick = onRetry) { Text("Tentar de novo", fontSize = 13.sp) }
+                    TextButton(onClick = onRetry) { Text(tr("Tentar de novo"), fontSize = 13.sp) }
                     TextButton(onClick = onDismissNotice) { Text("✕", fontSize = 14.sp) }
                 }
             }
             if (!state.codexAvailable) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    state.codexMessage ?: "O ${state.agentName} não está disponível neste computador.",
+                    state.codexMessage ?: trf("O {0} não está disponível neste computador.", state.agentName),
                     color = Palette.Bad,
                     fontSize = 13.sp,
                     modifier = Modifier
@@ -417,10 +417,10 @@ private fun EmptyState(state: ChatUiState, onSuggestion: (String) -> Unit) {
     ) {
         Orb(110)
         Spacer(Modifier.height(22.dp))
-        Text("O que vamos fazer?", color = Palette.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(tr("O que vamos fazer?"), color = Palette.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Text(
-            "O ${state.agentName} trabalha no seu computador, na pasta ${state.workspace.trimEnd('/').substringAfterLast('/').ifEmpty { "escolhida" }}.",
+            trf("O {0} trabalha no seu computador, na pasta {1}", state.agentName, state.workspace.trimEnd('/').substringAfterLast('/').ifEmpty {)escolhida" }}.",
             color = Palette.Muted,
             fontSize = 14.sp,
             lineHeight = 20.sp,
@@ -493,7 +493,7 @@ private fun Bubble(message: ChatMessage, liveStatus: String, agentName: String) 
                     TypingDots(
                         Modifier
                             .padding(vertical = 8.dp)
-                            .semantics { contentDescription = "$agentName está pensando" }
+                            .semantics { contentDescription = trf("{0} está pensando", agentName) }
                     )
                     if (liveStatus.isNotEmpty()) {
                         Text(liveStatus, color = Palette.Muted, fontSize = 12.sp)
@@ -503,7 +503,7 @@ private fun Bubble(message: ChatMessage, liveStatus: String, agentName: String) 
                     if (message.streaming) Box(Modifier.decorative()) { StreamingBar() }
                     if (message.partial) {
                         Spacer(Modifier.height(6.dp))
-                        Text("Resposta parcial: a transmissão foi interrompida.", color = Palette.Warn, fontSize = 12.sp)
+                        Text(tr("Resposta parcial: a transmissão foi interrompida."), color = Palette.Warn, fontSize = 12.sp)
                     }
                 }
             }
@@ -557,12 +557,12 @@ private fun FailureCard(failure: Failure, canRestore: Boolean, onRestore: () -> 
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         Spacer(Modifier.height(8.dp))
-        Text("Detalhe técnico:", color = Palette.Muted, fontSize = 12.sp)
+        Text(tr("Detalhe técnico:"), color = Palette.Muted, fontSize = 12.sp)
         SelectionContainer {
             Text(failure.detail, color = Palette.Bad, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
         }
         if (canRestore) {
-            TextButton(onClick = onRestore) { Text("Restaurar instrução no campo") }
+            TextButton(onClick = onRestore) { Text(tr("Restaurar instrução no campo")) }
         }
     }
 }
@@ -588,7 +588,7 @@ private fun ApprovalsPanel(approvals: List<ApprovalItem>, onDecide: (String, Boo
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PulseDot(Palette.Warn, pulsing = true)
                     Text(
-                        if (approvals.size > 1) "Pedido de autorização (+${approvals.size - 1})" else "Pedido de autorização",
+                        if (approvals.size > 1) trf("Pedido de autorização (+{0})", approvals.size - 1) else tr("Pedido de autorização"),
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                         color = Palette.Warn,
                         fontSize = 14.sp,
@@ -619,7 +619,7 @@ private fun ApprovalsPanel(approvals: List<ApprovalItem>, onDecide: (String, Boo
                     )
                 }
                 if (current.cwd.isNotEmpty()) {
-                    Text("em ${current.cwd}", color = Palette.Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text(trf("em {0}", current.cwd), color = Palette.Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -627,14 +627,14 @@ private fun ApprovalsPanel(approvals: List<ApprovalItem>, onDecide: (String, Boo
                         onClick = { onDecide(current.id, false) },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp),
-                    ) { Text("Negar") }
+                    ) { Text(tr("Negar")) }
                     Button(
                         onClick = { onDecide(current.id, true) },
                         enabled = current.canAllow,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Palette.Good, contentColor = Color(0xFF06210F)),
-                    ) { Text("Permitir") }
+                    ) { Text(tr("Permitir")) }
                 }
             }
         }
@@ -666,7 +666,7 @@ private fun Composer(
                 .weight(1f)
                 .clip(RoundedCornerShape(24.dp))
                 .border(BorderStroke(1.dp, Color(0xFF2B3550)), RoundedCornerShape(24.dp)),
-            placeholder = { Text("Peça algo ao $agentName…", color = Palette.Muted) },
+            placeholder = { Text(trf("Peça algo ao {0}…", agentName), color = Palette.Muted) },
             enabled = enabled,
             maxLines = 6,
             colors = TextFieldDefaults.colors(
@@ -717,9 +717,9 @@ private fun ActionButton(mode: String, enabled: Boolean, onClick: () -> Unit) {
             .alpha(if (enabled) 1f else 0.45f)
             .a11yButton(
                 when (mode) {
-                    "sending" -> "Enviando"
-                    "mic" -> "Falar o pedido"
-                    else -> "Enviar"
+                    "sending" -> tr("Enviando")
+                    "mic" -> tr("Falar o pedido")
+                    else -> tr("Enviar")
                 }
             )
             .clickable(interactionSource = interaction, indication = null, enabled = enabled && mode != "sending", onClick = onClick),

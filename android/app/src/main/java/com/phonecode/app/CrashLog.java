@@ -35,8 +35,8 @@ final class CrashLog {
             try {
                 StringWriter trace = new StringWriter();
                 error.printStackTrace(new PrintWriter(trace));
-                String text = "PhoneCóde " + "(app Android)\n" + new Date() + "\n"
-                        + Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE
+                String text = I18n.t("PhoneCóde ") + I18n.t("(app Android)\n") + new Date() + "\n"
+                        + Build.MANUFACTURER + " " + Build.MODEL + I18n.t(" · Android ") + Build.VERSION.RELEASE
                         + " (API " + Build.VERSION.SDK_INT + ")\nThread: " + thread.getName() + "\n\n" + trace;
                 if (text.length() > 6000) {
                     text = text.substring(0, 6000);
@@ -69,8 +69,8 @@ final class CrashLog {
         file.delete();
 
         TextView view = new TextView(activity);
-        view.setText("O app fechou por um erro da última vez. Toque em “Copiar” e cole numa conversa, "
-                + "ou tire uma foto desta tela e mande para quem está ajudando.\n\n" + text);
+        view.setText(I18n.t("O app fechou por um erro da última vez. Toque em “Copiar” e cole numa conversa, ")
+                + I18n.t("ou tire uma foto desta tela e mande para quem está ajudando.\n\n") + text);
         view.setTextSize(12);
         view.setTextIsSelectable(true);
         int pad = Ui.dp(activity, 16);
@@ -78,16 +78,16 @@ final class CrashLog {
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(view);
         new AlertDialog.Builder(activity, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setTitle("Relatório de erro")
+                .setTitle(I18n.t("Relatório de erro"))
                 .setView(scroll)
-                .setPositiveButton("Copiar", (d, w) -> {
+                .setPositiveButton(I18n.t("Copiar"), (d, w) -> {
                     ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
                     if (clipboard != null) {
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Erro do PhoneCóde", text));
+                        clipboard.setPrimaryClip(ClipData.newPlainText(I18n.t("Erro do PhoneCóde"), text));
                         Toast.makeText(activity, "Copiado.", Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton("Fechar", null)
+                .setNegativeButton(I18n.t("Fechar"), null)
                 .show();
     }
 }

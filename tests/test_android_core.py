@@ -16,7 +16,7 @@ from codphone.tls import TLSCertificateManager
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_SRC = ROOT / "android" / "app" / "src" / "main" / "java" / "com" / "phonecode" / "app"
-CORE_FILES = ["InvalidLinkException.java", "PairingLink.java", "PinnedCerts.java"]
+CORE_FILES = ["I18n.java", "InvalidLinkException.java", "PairingLink.java", "PinnedCerts.java"]
 
 
 def _material(base: Path):

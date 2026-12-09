@@ -40,13 +40,13 @@ public final class PinnedHttp {
         X509TrustManager manager = new X509TrustManager() {
             @Override
             public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-                throw new CertificateException("Não aceitamos certificados de cliente.");
+                throw new CertificateException(I18n.t("Não aceitamos certificados de cliente."));
             }
 
             @Override
             public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
                 if (chain == null || chain.length == 0) {
-                    throw new CertificateException("O computador não enviou certificado.");
+                    throw new CertificateException(I18n.t("O computador não enviou certificado."));
                 }
                 PinnedCerts.checkLeaf(chain[0], ca, host);
             }
@@ -75,7 +75,7 @@ public final class PinnedHttp {
             InputStream stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
             return new Response(status, stream == null ? "" : readLimited(stream));
         } catch (GeneralSecurityException e) {
-            throw new IOException("Não foi possível iniciar a conexão segura.", e);
+            throw new IOException(I18n.t("Não foi possível iniciar a conexão segura."), e);
         } finally {
             if (connection != null) {
                 connection.disconnect();
@@ -90,7 +90,7 @@ public final class PinnedHttp {
             int read;
             while ((read = in.read(buffer)) != -1) {
                 if (out.size() + read > MAX_BODY_BYTES) {
-                    throw new IOException("Resposta grande demais.");
+                    throw new IOException(I18n.t("Resposta grande demais."));
                 }
                 out.write(buffer, 0, read);
             }

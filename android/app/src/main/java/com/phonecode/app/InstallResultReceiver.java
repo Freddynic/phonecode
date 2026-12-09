@@ -19,13 +19,13 @@ public final class InstallResultReceiver extends BroadcastReceiver {
                 try {
                     context.startActivity(confirm);
                 } catch (RuntimeException e) {
-                    Toast.makeText(context, "Abra o app de novo para confirmar a atualização.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(context, I18n.t("Abra o app de novo para confirmar a atualização."), Toast.LENGTH_LONG).show();
                 }
             }
         } else if (status != PackageInstaller.STATUS_SUCCESS) {
             String message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
-                Toast.makeText(context, "A atualização não foi instalada" + (message == null ? "." : ": " + message),
+                Toast.makeText(context, I18n.t("A atualização não foi instalada") + (message == null ? "." : ": " + message),
                         Toast.LENGTH_LONG).show();
             }
         }

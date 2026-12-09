@@ -173,9 +173,9 @@ private fun CodeCard(language: String, code: String) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(language.ifEmpty { "código" }, color = Palette.Muted, fontSize = 12.sp)
+            Text(language.ifEmpty { tr("código") }, color = Palette.Muted, fontSize = 12.sp)
             Text(
-                if (copied) "Copiado ✓" else "Copiar",
+                if (copied) tr("Copiado ✓") else tr("Copiar"),
                 color = Palette.Accent,
                 fontSize = 12.sp,
                 modifier = Modifier

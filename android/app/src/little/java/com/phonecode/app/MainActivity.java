@@ -98,14 +98,14 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         errorBox = Ui.column(this);
-        errorBox.addView(Ui.title(this, "Não consegui abrir o PhoneCóde"));
+        errorBox.addView(Ui.title(this, I18n.t("Não consegui abrir o PhoneCóde")));
         errorText = Ui.body(this, "");
         errorBox.addView(errorText);
-        errorBox.addView(Ui.button(this, "Tentar de novo", true, v -> {
+        errorBox.addView(Ui.button(this, I18n.t("Tentar de novo"), true, v -> {
             hideError();
             web.loadUrl(saved.origin() + "/");
         }));
-        errorBox.addView(Ui.button(this, "Escanear QR do computador", false, v -> openScanner()));
+        errorBox.addView(Ui.button(this, I18n.t("Escanear QR do computador"), false, v -> openScanner()));
         errorBox.setVisibility(View.GONE);
         root.addView(errorBox, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -152,7 +152,7 @@ public class MainActivity extends Activity {
 
     private String deviceName() {
         String model = Build.MODEL == null ? "" : Build.MODEL.trim();
-        return model.isEmpty() ? "Celular Android" : model;
+        return model.isEmpty() ? I18n.t("Celular Android") : model;
     }
 
     private String versionName() {
@@ -315,8 +315,8 @@ public class MainActivity extends Activity {
                 // cai para o cancelamento abaixo
             }
             handler.cancel();
-            showError("O certificado do computador não confere com o que foi escaneado. "
-                    + "Se você reinstalou o PhoneCóde, escaneie o QR Code de novo.");
+            showError(I18n.t("O certificado do computador não confere com o que foi escaneado. ")
+                    + I18n.t("Se você reinstalou o PhoneCóde, escaneie o QR Code de novo."));
         }
 
         @Override
@@ -333,8 +333,8 @@ public class MainActivity extends Activity {
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (request.isForMainFrame()) {
-                showError("Não consegui falar com o computador (" + saved.host + ":" + saved.port + "). "
-                        + "Confira se o PhoneCóde está aberto no computador e se o celular está no mesmo Wi-Fi.");
+                showError(I18n.t("Não consegui falar com o computador (") + saved.host + ":" + saved.port + "). "
+                        + I18n.t("Confira se o PhoneCóde está aberto no computador e se o celular está no mesmo Wi-Fi."));
             }
         }
     }
@@ -356,7 +356,7 @@ public class MainActivity extends Activity {
             new AlertDialog.Builder(MainActivity.this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                     .setMessage(message)
                     .setPositiveButton("OK", (d, w) -> result.confirm())
-                    .setNegativeButton("Cancelar", (d, w) -> result.cancel())
+                    .setNegativeButton(I18n.t("Cancelar"), (d, w) -> result.cancel())
                     .setOnCancelListener(d -> result.cancel())
                     .show();
             return true;

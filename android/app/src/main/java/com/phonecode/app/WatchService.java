@@ -141,8 +141,8 @@ public class WatchService extends Service {
         Prefs.setNotificationsEnabled(this, false);
         running = false;
         stopForeground(STOP_FOREGROUND_REMOVE);
-        showAlert(2, "session", "Avisos pausados",
-                "A conexão com o computador expirou. Abra o PhoneCóde e conecte de novo.");
+        showAlert(2, "session", I18n.t("Avisos pausados"),
+                I18n.t("A conexão com o computador expirou. Abra o PhoneCóde e conecte de novo."));
         stopSelf();
     }
 
@@ -156,18 +156,18 @@ public class WatchService extends Service {
     }
 
     private static String ongoingText(int state) {
-        return state == 1 ? "Conectado ao computador"
-                : state == 2 ? "Sem conexão com o computador" : "Conectando ao computador…";
+        return state == 1 ? I18n.t("Conectado ao computador")
+                : state == 2 ? I18n.t("Sem conexão com o computador") : I18n.t("Conectando ao computador…");
     }
 
     private void createChannels() {
         NotificationManager manager = getSystemService(NotificationManager.class);
         NotificationChannel service = new NotificationChannel(
-                CHANNEL_SERVICE, "Conexão com o computador", NotificationManager.IMPORTANCE_LOW);
-        service.setDescription("Mostra se o celular está conectado ao computador.");
+                CHANNEL_SERVICE, I18n.t("Conexão com o computador"), NotificationManager.IMPORTANCE_LOW);
+        service.setDescription(I18n.t("Mostra se o celular está conectado ao computador."));
         NotificationChannel alerts = new NotificationChannel(
-                CHANNEL_ALERTS, "Avisos do Codex", NotificationManager.IMPORTANCE_HIGH);
-        alerts.setDescription("Quando o Codex termina uma tarefa, pede autorização ou dá erro.");
+                CHANNEL_ALERTS, I18n.t("Avisos do Codex"), NotificationManager.IMPORTANCE_HIGH);
+        alerts.setDescription(I18n.t("Quando o Codex termina uma tarefa, pede autorização ou dá erro."));
         manager.createNotificationChannel(service);
         manager.createNotificationChannel(alerts);
     }
@@ -189,7 +189,7 @@ public class WatchService extends Service {
                 .setShowWhen(false)
                 .setContentIntent(openAppIntent())
                 .addAction(new Notification.Action.Builder(
-                        Icon.createWithResource(this, R.drawable.ic_stat), "Parar avisos", stopIntent).build())
+                        Icon.createWithResource(this, R.drawable.ic_stat), I18n.t("Parar avisos"), stopIntent).build())
                 .build();
     }
 
@@ -206,7 +206,7 @@ public class WatchService extends Service {
         Notification publicVersion = new Notification.Builder(this, CHANNEL_ALERTS)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle("PhoneCóde")
-                .setContentText("Há um aviso do Codex.")
+                .setContentText(I18n.t("Há um aviso do Codex."))
                 .build();
         Notification notification = new Notification.Builder(this, CHANNEL_ALERTS)
                 .setSmallIcon(R.drawable.ic_stat)

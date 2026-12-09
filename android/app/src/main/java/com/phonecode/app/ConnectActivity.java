@@ -58,34 +58,34 @@ public class ConnectActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         LinearLayout column = Ui.column(this);
-        column.addView(Ui.title(this, "Conectar ao computador"));
+        column.addView(Ui.title(this, I18n.t("Conectar ao computador")));
         column.addView(Ui.body(this,
-                "1. No computador, abra o PhoneCóde.\n"
-                        + "2. Toque no botão abaixo e aponte a câmera para o QR Code que aparece na tela do computador.\n\n"
-                        + "O celular e o computador precisam estar no mesmo Wi-Fi."));
+                I18n.t("1. No computador, abra o PhoneCóde.\n")
+                        + I18n.t("2. Toque no botão abaixo e aponte a câmera para o QR Code que aparece na tela do computador.\n\n")
+                        + I18n.t("O celular e o computador precisam estar no mesmo Wi-Fi.")));
 
-        scanButton = Ui.button(this, "Escanear QR do computador", true, v -> startScan());
+        scanButton = Ui.button(this, I18n.t("Escanear QR do computador"), true, v -> startScan());
         column.addView(scanButton);
 
         scanPanel = new LinearLayout(this);
         scanPanel.setOrientation(LinearLayout.VERTICAL);
         scanPanel.setVisibility(View.GONE);
         scanner = new DecoratedBarcodeView(this);
-        scanner.setStatusText("Aponte para o QR Code do computador");
+        scanner.setStatusText(I18n.t("Aponte para o QR Code do computador"));
         scanner.getBarcodeView().setDecoderFactory(
                 new DefaultDecoderFactory(Collections.singletonList(BarcodeFormat.QR_CODE)));
         LinearLayout.LayoutParams scannerParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 380));
         scannerParams.topMargin = Ui.dp(this, 12);
         scanPanel.addView(scanner, scannerParams);
-        scanPanel.addView(Ui.button(this, "Cancelar", false, v -> stopScan()));
+        scanPanel.addView(Ui.button(this, I18n.t("Cancelar"), false, v -> stopScan()));
         column.addView(scanPanel);
 
         status = Ui.body(this, "");
         status.setPadding(0, Ui.dp(this, 16), 0, 0);
         column.addView(status);
 
-        pasteToggle = Ui.button(this, "Colar o link de conexão", false, v -> togglePaste());
+        pasteToggle = Ui.button(this, I18n.t("Colar o link de conexão"), false, v -> togglePaste());
         column.addView(pasteToggle);
 
         linkInput = new EditText(this);
@@ -96,7 +96,7 @@ public class ConnectActivity extends Activity {
         linkInput.setVisibility(View.GONE);
         column.addView(linkInput);
 
-        linkConnect = Ui.button(this, "Conectar com este link", true, v -> handleLink(linkInput.getText().toString()));
+        linkConnect = Ui.button(this, I18n.t("Conectar com este link"), true, v -> handleLink(linkInput.getText().toString()));
         linkConnect.setVisibility(View.GONE);
         column.addView(linkConnect);
 
@@ -153,8 +153,8 @@ public class ConnectActivity extends Activity {
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             beginScanning();
         } else {
-            showMessage("Sem a permissão da câmera não dá para escanear. Permita a câmera nas configurações do app "
-                    + "(Informações do app → Permissões) ou use “Colar o link de conexão”.", true);
+            showMessage(I18n.t("Sem a permissão da câmera não dá para escanear. Permita a câmera nas configurações do app ")
+                    + I18n.t("(Informações do app → Permissões) ou use “Colar o link de conexão”."), true);
         }
     }
 
@@ -203,7 +203,7 @@ public class ConnectActivity extends Activity {
             return;
         }
         setBusy(true);
-        showMessage("Conectando ao computador…", false);
+        showMessage(I18n.t("Conectando ao computador…"), false);
         executor.execute(() -> {
             try {
                 X509Certificate ca = PinnedCerts.fetchAndVerifyCa(link.host, link.port, link.fingerprint, 8000);
@@ -216,19 +216,19 @@ public class ConnectActivity extends Activity {
             } catch (CertificateException e) {
                 main.post(() -> {
                     setBusy(false);
-                    showMessage("O certificado do computador não confere com o QR. Isso acontece se o PhoneCóde foi "
-                            + "reinstalado ou se o QR é de outro computador. Escaneie o QR que está na tela agora.", true);
+                    showMessage(I18n.t("O certificado do computador não confere com o QR. Isso acontece se o PhoneCóde foi ")
+                            + I18n.t("reinstalado ou se o QR é de outro computador. Escaneie o QR que está na tela agora."), true);
                 });
             } catch (IOException e) {
                 main.post(() -> {
                     setBusy(false);
-                    showMessage("Não consegui falar com o computador (" + link.host + ":" + link.port + "). "
-                            + "Confira se o PhoneCóde está aberto no computador e se o celular está no mesmo Wi-Fi.", true);
+                    showMessage(I18n.t("Não consegui falar com o computador (") + link.host + ":" + link.port + "). "
+                            + I18n.t("Confira se o PhoneCóde está aberto no computador e se o celular está no mesmo Wi-Fi."), true);
                 });
             } catch (RuntimeException e) {
                 main.post(() -> {
                     setBusy(false);
-                    showMessage("Algo inesperado aconteceu. Tente escanear o QR de novo.", true);
+                    showMessage(I18n.t("Algo inesperado aconteceu. Tente escanear o QR de novo."), true);
                 });
             }
         });

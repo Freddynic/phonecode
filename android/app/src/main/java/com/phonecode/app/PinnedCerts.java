@@ -40,7 +40,7 @@ public final class PinnedCerts {
             }
             return out.toString();
         } catch (GeneralSecurityException e) {
-            throw new CertificateException("SHA-256 indisponível.", e);
+            throw new CertificateException(I18n.t("SHA-256 indisponível."), e);
         }
     }
 
@@ -52,15 +52,15 @@ public final class PinnedCerts {
     /** A CA precisa ter exatamente a impressão digital do QR, ser CA, autoassinada e estar no prazo. */
     public static void checkCa(X509Certificate ca, String expectedFingerprint) throws CertificateException {
         if (!sha256Hex(ca.getEncoded()).equals(expectedFingerprint.toLowerCase(Locale.ROOT))) {
-            throw new CertificateException("O certificado do computador não confere com o QR.");
+            throw new CertificateException(I18n.t("O certificado do computador não confere com o QR."));
         }
         if (ca.getBasicConstraints() < 0) {
-            throw new CertificateException("O certificado do QR não é de uma autoridade certificadora.");
+            throw new CertificateException(I18n.t("O certificado do QR não é de uma autoridade certificadora."));
         }
         try {
             ca.verify(ca.getPublicKey());
         } catch (GeneralSecurityException e) {
-            throw new CertificateException("A autoridade certificadora não é válida.", e);
+            throw new CertificateException(I18n.t("A autoridade certificadora não é válida."), e);
         }
         ca.checkValidity();
     }
@@ -68,17 +68,17 @@ public final class PinnedCerts {
     /** O certificado do servidor precisa ser assinado pela CA fixada, estar no prazo e valer para o IP. */
     public static void checkLeaf(X509Certificate leaf, X509Certificate ca, String host) throws CertificateException {
         if (!leaf.getIssuerX500Principal().equals(ca.getSubjectX500Principal())) {
-            throw new CertificateException("O certificado do servidor não foi emitido pela CA do QR.");
+            throw new CertificateException(I18n.t("O certificado do servidor não foi emitido pela CA do QR."));
         }
         try {
             leaf.verify(ca.getPublicKey());
         } catch (GeneralSecurityException e) {
-            throw new CertificateException("A assinatura do certificado do servidor não confere.", e);
+            throw new CertificateException(I18n.t("A assinatura do certificado do servidor não confere."), e);
         }
         leaf.checkValidity();
         // O certificado do servidor não pode ser, ele mesmo, uma CA.
         if (leaf.getBasicConstraints() >= 0) {
-            throw new CertificateException("Certificado do servidor inesperado.");
+            throw new CertificateException(I18n.t("Certificado do servidor inesperado."));
         }
         Collection<List<?>> names = leaf.getSubjectAlternativeNames();
         if (names != null) {
@@ -89,7 +89,7 @@ public final class PinnedCerts {
                 }
             }
         }
-        throw new CertificateException("O certificado do servidor não vale para o endereço " + host + ".");
+        throw new CertificateException(I18n.t("O certificado do servidor não vale para o endereço ") + host + ".");
     }
 
     /**
@@ -99,7 +99,7 @@ public final class PinnedCerts {
     public static X509Certificate verifyServerChain(X509Certificate[] chain, String host, String fingerprint)
             throws CertificateException {
         if (chain == null || chain.length == 0) {
-            throw new CertificateException("O computador não enviou certificado.");
+            throw new CertificateException(I18n.t("O computador não enviou certificado."));
         }
         for (int i = 1; i < chain.length; i++) {
             if (sha256Hex(chain[i].getEncoded()).equals(fingerprint.toLowerCase(Locale.ROOT))) {
@@ -108,7 +108,7 @@ public final class PinnedCerts {
                 return chain[i];
             }
         }
-        throw new CertificateException("O certificado do computador não confere com o QR.");
+        throw new CertificateException(I18n.t("O certificado do computador não confere com o QR."));
     }
 
     /** Conecta ao computador, confere o certificado e devolve a CA confiável. */
@@ -119,7 +119,7 @@ public final class PinnedCerts {
         X509TrustManager manager = new X509TrustManager() {
             @Override
             public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-                throw new CertificateException("Não aceitamos certificados de cliente.");
+                throw new CertificateException(I18n.t("Não aceitamos certificados de cliente."));
             }
 
             @Override
@@ -146,7 +146,7 @@ public final class PinnedCerts {
                 socket.startHandshake();
             }
         } catch (GeneralSecurityException e) {
-            throw new IOException("Não foi possível iniciar a conexão segura.", e);
+            throw new IOException(I18n.t("Não foi possível iniciar a conexão segura."), e);
         } catch (IOException e) {
             if (failure.get() != null) {
                 throw failure.get();
@@ -154,7 +154,7 @@ public final class PinnedCerts {
             throw e;
         }
         if (found.get() == null) {
-            throw new CertificateException("O computador não apresentou um certificado válido.");
+            throw new CertificateException(I18n.t("O computador não apresentou um certificado válido."));
         }
         return found.get();
     }

@@ -29,7 +29,7 @@ object Speaker {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, value).apply()
         if (value) {
             prepare(context)
-            speak("Pronto. As respostas serão lidas em voz alta.")
+            speak(tr("Pronto. As respostas serão lidas em voz alta."))
         } else {
             stop()
         }
@@ -40,7 +40,7 @@ object Speaker {
         tts = TextToSpeech(context.applicationContext) { status ->
             ready = status == TextToSpeech.SUCCESS
             if (ready) {
-                tts?.language = Locale("pt", "BR")
+                tts?.language = if (I18n.language() == "pt") Locale("pt", "BR") else Locale.getDefault()
                 pending?.let { speak(it) }
                 pending = null
             }

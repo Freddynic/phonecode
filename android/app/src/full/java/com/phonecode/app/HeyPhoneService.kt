@@ -149,7 +149,7 @@ class HeyPhoneService : Service(), RecognitionListener {
             },
             { error ->
                 loading = false
-                showProblem("Não consegui preparar o reconhecimento de voz: ${error.message ?: "erro desconhecido"}")
+                showProblem(trf("Não consegui preparar o reconhecimento de voz: {0}", error.message ?:)erro desconhecido"}")
                 setEnabled(this, false)
                 stopSelf()
             },
@@ -185,7 +185,7 @@ class HeyPhoneService : Service(), RecognitionListener {
             service.startListening(this)
             speech = service
         } catch (e: IOException) {
-            showProblem("Não consegui usar o microfone para o HeyPhone.")
+            showProblem(tr("Não consegui usar o microfone para o HeyPhone."))
             main.postDelayed({ startRecognizer() }, 10_000)
         }
     }
@@ -231,7 +231,7 @@ class HeyPhoneService : Service(), RecognitionListener {
         val alert = Notification.Builder(this, CHANNEL_ALERT)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle("HeyPhone")
-            .setContentText("Toque para falar com o agente")
+            .setContentText(tr("Toque para falar com o agente"))
             .setContentIntent(tap)
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_CALL)
@@ -243,14 +243,14 @@ class HeyPhoneService : Service(), RecognitionListener {
     private fun createChannels() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_LISTEN, "HeyPhone ouvindo", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Aparece enquanto o PhoneCode escuta o “HeyPhone”."
+            NotificationChannel(CHANNEL_LISTEN, tr("HeyPhone ouvindo"), NotificationManager.IMPORTANCE_LOW).apply {
+                description = tr("Aparece enquanto o PhoneCode escuta o “HeyPhone”.")
                 setShowBadge(false)
             }
         )
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ALERT, "HeyPhone chamado", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Avisa quando você diz “HeyPhone” e o app não pôde abrir sozinho."
+            NotificationChannel(CHANNEL_ALERT, tr("HeyPhone chamado"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr("Avisa quando você diz “HeyPhone” e o app não pôde abrir sozinho.")
             }
         )
     }
@@ -264,11 +264,11 @@ class HeyPhoneService : Service(), RecognitionListener {
         )
         return Notification.Builder(this, CHANNEL_LISTEN)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("PhoneCode está ouvindo")
-            .setContentText("Diga “HeyPhone” para fazer um pedido")
+            .setContentTitle(tr("PhoneCode está ouvindo"))
+            .setContentText(tr("Diga “HeyPhone” para fazer um pedido"))
             .setContentIntent(openApp)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, "Parar", stop).build())
+            .addAction(Notification.Action.Builder(null, tr("Parar"), stop).build())
             .build()
     }
 

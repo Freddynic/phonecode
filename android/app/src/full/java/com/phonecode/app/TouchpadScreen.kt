@@ -79,12 +79,12 @@ fun TouchpadScreen(vm: ChatViewModel, state: ChatUiState, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack, modifier = Modifier.a11yButton("Voltar")) { Text("← Voltar", fontSize = 16.sp) }
+                TextButton(onClick = onBack, modifier = Modifier.a11yButton(tr("Voltar"))) { Text(tr("← Voltar"), fontSize = 16.sp) }
                 Spacer(Modifier.weight(1f))
-                Text("Mouse e teclado", color = Palette.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(tr("Mouse e teclado"), color = Palette.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 if (remote.enabled) {
-                    TextButton(onClick = { vm.setRemoteEnabled(false) }) { Text("Desligar", fontSize = 13.sp) }
+                    TextButton(onClick = { vm.setRemoteEnabled(false) }) { Text(tr("Desligar"), fontSize = 13.sp) }
                 }
             }
             when {
@@ -112,14 +112,13 @@ private fun EnableCard(remote: RemoteUi, onEnable: () -> Unit, modifier: Modifie
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Controlar o computador pelo celular", color = Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(tr("Controlar o computador pelo celular"), color = Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Text(
-            "O celular vira o mouse e o teclado do PC: arraste para mover, toque para clicar, " +
-                "use dois dedos para rolar ou para o clique direito. Também tem play/pausa e volume.",
+            tr("O celular vira o mouse e o teclado do PC: arraste para mover, toque para clicar, use dois dedos para rolar ou para o clique direito. Também tem play/pausa e volume."),
             color = Palette.Muted, fontSize = 14.sp, lineHeight = 20.sp,
         )
         Text(
-            "Só este celular pareado pode controlar. Fica desligado até você ligar, e dá para desligar a qualquer momento.",
+            tr("Só este celular pareado pode controlar. Fica desligado até você ligar, e dá para desligar a qualquer momento."),
             color = Palette.Muted, fontSize = 13.sp, lineHeight = 19.sp,
         )
         if (!remote.available && remote.message != null) {
@@ -132,7 +131,7 @@ private fun EnableCard(remote: RemoteUi, onEnable: () -> Unit, modifier: Modifie
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
             contentPadding = PaddingValues(vertical = 14.dp),
-        ) { Text("Ligar o controle do mouse", fontSize = 16.sp) }
+        ) { Text(tr("Ligar o controle do mouse"), fontSize = 16.sp) }
     }
 }
 
@@ -160,8 +159,7 @@ private fun Pad(vm: ChatViewModel, modifier: Modifier) {
             .background(Palette.Surface.copy(alpha = 0.85f))
             .border(BorderStroke(1.dp, Color(0xFF2B3550)), RoundedCornerShape(24.dp))
             .semantics {
-                contentDescription = "Área do touchpad: arraste para mover o mouse e toque para clicar. " +
-                    "Com o TalkBack ligado, use os botões abaixo."
+                contentDescription = tr("Área do touchpad: arraste para mover o mouse e toque para clicar. Com o TalkBack ligado, use os botões abaixo.")
             }
             .pointerInput(Unit) {
                 awaitEachGesture {
@@ -207,7 +205,7 @@ private fun Pad(vm: ChatViewModel, modifier: Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            "Arraste para mover\nToque para clicar · dois dedos: rolar ou clique direito",
+            tr("Arraste para mover\nToque para clicar · dois dedos: rolar ou clique direito"),
             color = Palette.Muted.copy(alpha = 0.6f),
             fontSize = 13.sp,
             lineHeight = 19.sp,
@@ -247,7 +245,7 @@ private fun Controls(vm: ChatViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { vm.remoteClick("left") }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
-                Text("Clique")
+                Text(tr("Clique"))
             }
             OutlinedButton(
                 onClick = {
@@ -256,9 +254,9 @@ private fun Controls(vm: ChatViewModel) {
                 },
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(14.dp),
-            ) { Text(if (holding) "Soltar" else "Segurar") }
+            ) { Text(if (holding) tr("Soltar") else tr("Segurar")) }
             OutlinedButton(onClick = { vm.remoteClick("right") }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
-                Text("Direito")
+                Text(tr("Direito"))
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -288,7 +286,7 @@ private fun Controls(vm: ChatViewModel) {
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(18.dp)),
-                placeholder = { Text("Digitar no computador…", color = Palette.Muted) },
+                placeholder = { Text(tr("Digitar no computador…"), color = Palette.Muted) },
                 singleLine = true,
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Palette.Surface,
@@ -306,7 +304,7 @@ private fun Controls(vm: ChatViewModel) {
                 },
                 enabled = text.isNotEmpty(),
                 shape = RoundedCornerShape(14.dp),
-            ) { Text("Digitar") }
+            ) { Text(tr("Digitar")) }
         }
         Spacer(Modifier.height(2.dp))
     }

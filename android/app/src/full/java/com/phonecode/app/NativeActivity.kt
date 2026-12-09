@@ -176,7 +176,7 @@ class NativeActivity : ComponentActivity() {
     private fun listen() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Fale o seu pedido")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, tr("Fale o seu pedido"))
         }
         try {
             voiceLauncher.launch(intent)

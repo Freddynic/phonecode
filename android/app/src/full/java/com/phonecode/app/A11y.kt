@@ -46,3 +46,9 @@ object TextSize {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putFloat(KEY, value).apply()
     }
 }
+
+/** Traduz uma frase do app (veja I18n.java). */
+fun tr(pt: String): String = I18n.t(pt)
+
+/** Traduz uma frase com {0}, {1}… e troca pelos valores. */
+fun trf(pt: String, vararg args: Any?): String = I18n.f(pt, *args)

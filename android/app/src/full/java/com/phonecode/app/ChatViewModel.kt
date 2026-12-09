@@ -117,13 +117,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 PcClient(getApplication(), saved)
             } catch (e: Exception) {
                 Prefs.clear(getApplication())
-                _state.update { it.copy(phase = Phase.NeedsPairing, notice = "O pareamento guardado está inválido. Escaneie o QR de novo.") }
+                _state.update { it.copy(phase = Phase.NeedsPairing, notice = tr("O pareamento guardado está inválido. Escaneie o QR de novo.")) }
                 return@launch
             }
             if (pairCode != null) {
                 val pairError = io {
                     try {
-                        pc.pair(pairCode, Build.MODEL ?: "Meu celular")
+                        pc.pair(pairCode, Build.MODEL ?: tr("Meu celular"))
                         null
                     } catch (e: ApiException) {
                         e.message
@@ -208,7 +208,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun handleApi(e: ApiException) {
         if (e.status == 401) {
-            _state.update { it.copy(phase = Phase.NeedsPairing, notice = "Sua sessão expirou. Escaneie o QR do computador de novo.") }
+            _state.update { it.copy(phase = Phase.NeedsPairing, notice = tr("Sua sessão expirou. Escaneie o QR do computador de novo.")) }
         } else {
             _state.update { it.copy(notice = e.message) }
         }
@@ -258,7 +258,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 sending = true,
                 failure = null,
                 metrics = emptyList(),
-                status = "${current.agentName} está preparando a tarefa…",
+                status = trf("{0} está preparando a tarefa…", current.agentName),
                 messages = it.messages +
                     ChatMessage(nextId(), "user", clean, fresh = true) +
                     ChatMessage(assistantId, "assistant", "", streaming = true, fresh = true),
@@ -277,7 +277,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                                     received = true
                                     _state.update { s ->
                                         s.copy(
-                                            status = "Resposta em andamento…",
+                                            status = tr("Resposta em andamento…"),
                                             messages = s.messages.map { m ->
                                                 if (m.id == assistantId) m.copy(text = m.text + piece) else m
                                             },
@@ -286,7 +286,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                                 }
                             }
                             "metrics" -> _state.update {
-                                it.copy(metrics = flatten(event.optJSONObject("metrics")), status = "Tarefa concluída.")
+                                it.copy(metrics = flatten(event.optJSONObject("metrics")), status = tr("Tarefa concluída."))
                             }
                         }
                     }
@@ -294,12 +294,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update { s ->
                     s.copy(
                         sending = false,
-                        status = if (s.status == "Resposta em andamento…" || s.status.isEmpty()) "Concluído." else s.status,
+                        status = if (s.status == tr("Resposta em andamento…") || s.status.isEmpty()) tr("Concluído.") else s.status,
                         messages = s.messages.map { m ->
                             if (m.id == assistantId) {
                                 m.copy(
                                     streaming = false,
-                                    text = if (m.text.isEmpty()) "${s.agentName} concluiu a tarefa sem enviar texto." else m.text,
+                                    text = if (m.text.isEmpty()) trf("{0} concluiu a tarefa sem enviar texto.", s.agentName) else m.text,
                                 )
                             } else m
                         },
@@ -313,14 +313,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 val interrupted = e is ConnectionLostException
                 val detail = (e.message ?: "Erro sem detalhes.").replace(Regex("[\\r\\n]+"), " ").take(1200)
                 val friendly = if (interrupted) {
-                    "A conexão foi interrompida. O ${current.agentName} pode ter continuado no computador. Confira o computador e os arquivos antes de tentar de novo."
+                    trf("A conexão foi interrompida. O {0} pode ter continuado no computador. Confira o computador e os arquivos antes de tentar de novo.", current.agentName)
                 } else {
-                    "O ${current.agentName} não confirmou a conclusão desta instrução. Veja o detalhe abaixo antes de tentar de novo."
+                    trf("O {0} não confirmou a conclusão desta instrução. Veja o detalhe abaixo antes de tentar de novo.", current.agentName)
                 }
                 _state.update { s ->
                     s.copy(
                         sending = false,
-                        status = "Falha na tarefa; a instrução foi preservada e não será reenviada.",
+                        status = tr("Falha na tarefa; a instrução foi preservada e não será reenviada."),
                         failure = Failure(friendly, detail),
                         failedDraft = clean,
                         messages = s.messages.mapNotNull { m ->
@@ -389,7 +389,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun chooseWorkspace(path: String?) {
         val pc = client ?: return
-        _state.update { it.copy(busyMessage = "Trocando a pasta de trabalho…", settingsError = null) }
+        _state.update { it.copy(busyMessage = tr("Trocando a pasta de trabalho…"), settingsError = null) }
         viewModelScope.launch {
             try {
                 io { if (path == null) pc.resetWorkspace() else pc.setWorkspace(path) }
@@ -406,13 +406,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun endConversation(onDone: () -> Unit) {
         val pc = client ?: return
-        _state.update { it.copy(busyMessage = "Apagando a conversa…", settingsError = null) }
+        _state.update { it.copy(busyMessage = tr("Apagando a conversa…"), settingsError = null) }
         viewModelScope.launch {
             try {
                 io { pc.endConversation() }
                 // O servidor revoga todas as sessões ao apagar a conversa: é preciso parear de novo.
                 io { NativeSession.clear(getApplication()) }
-                _state.update { it.copy(busyMessage = null, messages = emptyList(), phase = Phase.NeedsPairing, notice = "Conversa apagada. Escaneie o QR do computador para continuar.") }
+                _state.update { it.copy(busyMessage = null, messages = emptyList(), phase = Phase.NeedsPairing, notice = tr("Conversa apagada. Escaneie o QR do computador para continuar.")) }
                 onDone()
             } catch (e: ApiException) {
                 _state.update { it.copy(busyMessage = null, settingsError = e.message) }
@@ -442,7 +442,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectAgent(id: String) {
         val pc = client ?: return
-        _state.update { it.copy(busyMessage = "Trocando de agente…", settingsError = null) }
+        _state.update { it.copy(busyMessage = tr("Trocando de agente…"), settingsError = null) }
         viewModelScope.launch {
             try {
                 io { pc.selectAgent(id) }
@@ -590,19 +590,19 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (json.str("phase") == "error") return UpdateUi(text = json.str("message"))
         if (json.optBoolean("updateAvailable", false)) {
             val build = json.optJSONObject("latest")?.optInt("build", 0) ?: 0
-            return UpdateUi(text = "Há uma versão nova para instalar" + (if (build > 0) " (compilação $build)." else "."), canApply = true)
+            return UpdateUi(text = tr("Há uma versão nova para instalar") + (if (build > 0) trf(" (compilação {0}).", build) else "."), canApply = true)
         }
-        return UpdateUi(text = if (json.isNull("updateAvailable")) "" else "O computador já está na versão mais nova.")
+        return UpdateUi(text = if (json.isNull("updateAvailable")) "" else tr("O computador já está na versão mais nova."))
     }
 
     fun checkUpdate() {
         val pc = client ?: return
-        _state.update { it.copy(update = UpdateUi(busy = true, text = "Procurando atualização…")) }
+        _state.update { it.copy(update = UpdateUi(busy = true, text = tr("Procurando atualização…"))) }
         viewModelScope.launch {
             val ui = try {
                 describeUpdate(io { pc.updateAction("check") })
             } catch (e: Exception) {
-                UpdateUi(text = e.message ?: "Não consegui procurar atualização.")
+                UpdateUi(text = e.message ?: tr("Não consegui procurar atualização."))
             }
             _state.update { it.copy(update = ui) }
         }
@@ -610,12 +610,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun applyUpdate() {
         val pc = client ?: return
-        _state.update { it.copy(update = UpdateUi(busy = true, text = "Baixando a versão nova…")) }
+        _state.update { it.copy(update = UpdateUi(busy = true, text = tr("Baixando a versão nova…"))) }
         viewModelScope.launch {
             try {
                 io { pc.updateAction("apply") }
             } catch (e: Exception) {
-                _state.update { it.copy(update = UpdateUi(text = e.message ?: "Não consegui começar a atualização.", canApply = true)) }
+                _state.update { it.copy(update = UpdateUi(text = e.message ?: tr("Não consegui começar a atualização."), canApply = true)) }
                 return@launch
             }
             var restarting = false
@@ -629,19 +629,19 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                         return@launch
                     }
                     if (restarting || phase == "idle") {
-                        _state.update { it.copy(update = UpdateUi(text = "Pronto: o PhoneCóde foi atualizado.")) }
+                        _state.update { it.copy(update = UpdateUi(text = tr("Pronto: o PhoneCóde foi atualizado."))) }
                         refresh()
                         return@launch
                     }
                     _state.update { it.copy(update = UpdateUi(busy = true, text = json.str("message", "Atualizando…"))) }
                 } catch (e: ConnectionLostException) {
                     restarting = true
-                    _state.update { it.copy(update = UpdateUi(busy = true, text = "Reiniciando o PhoneCóde no computador…")) }
+                    _state.update { it.copy(update = UpdateUi(busy = true, text = tr("Reiniciando o PhoneCóde no computador…"))) }
                 } catch (e: ApiException) {
                     restarting = true
                 }
             }
-            _state.update { it.copy(update = UpdateUi(text = "O computador demorou para voltar. Confira se o PhoneCóde está aberto nele.")) }
+            _state.update { it.copy(update = UpdateUi(text = tr("O computador demorou para voltar. Confira se o PhoneCóde está aberto nele."))) }
         }
     }
 

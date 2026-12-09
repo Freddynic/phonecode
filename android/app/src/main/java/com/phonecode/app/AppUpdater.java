@@ -85,14 +85,14 @@ final class AppUpdater {
                 ? "application/vnd.github+json" : "application/octet-stream");
         try {
             int status = connection.getResponseCode();
-            if (status != 200) throw new IOException("O GitHub respondeu " + status + ".");
+            if (status != 200) throw new IOException(I18n.t("O GitHub respondeu ") + status + ".");
             try (InputStream in = connection.getInputStream()) {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
                 byte[] buffer = new byte[64 * 1024];
                 int read;
                 while ((read = in.read(buffer)) > 0) {
                     out.write(buffer, 0, read);
-                    if (out.size() > limit) throw new IOException("Arquivo grande demais.");
+                    if (out.size() > limit) throw new IOException(I18n.t("Arquivo grande demais."));
                 }
                 return out.toByteArray();
             }
@@ -105,7 +105,7 @@ final class AppUpdater {
     static Info fetch(Context context) throws Exception {
         JSONObject release = new JSONObject(new String(get(RELEASE_API, 2 * 1024 * 1024), "UTF-8"));
         Matcher matcher = Pattern.compile("compila[cç][aã]o\\s+(\\d+)").matcher(release.optString("name"));
-        if (!matcher.find()) throw new IOException("Não achei o número da versão no GitHub.");
+        if (!matcher.find()) throw new IOException(I18n.t("Não achei o número da versão no GitHub."));
         int build = Integer.parseInt(matcher.group(1));
         JSONArray assets = release.optJSONArray("assets");
         String wanted = apkName(context);
@@ -114,14 +114,14 @@ final class AppUpdater {
             if (!wanted.equals(asset.optString("name"))) continue;
             String url = asset.optString("browser_download_url");
             if (!url.startsWith("https://github.com/Freddynic/phonecode/releases/download/")) {
-                throw new IOException("Endereço de download inesperado.");
+                throw new IOException(I18n.t("Endereço de download inesperado."));
             }
             String digest = asset.isNull("digest") ? "" : asset.optString("digest");
             String sha = digest.startsWith("sha256:") ? digest.substring(7).toLowerCase(Locale.ROOT) : null;
             // A compilação N do GitHub vira o versionCode N + 1000 (veja o workflow).
             return new Info(build + 1000L, build, url, sha);
         }
-        throw new IOException("A página de Releases não tem o " + wanted + ".");
+        throw new IOException(I18n.t("A página de Releases não tem o ") + wanted + ".");
     }
 
     /** Ao abrir o app: confere de vez em quando e, se houver versão nova, pergunta se quer atualizar. */
@@ -137,7 +137,7 @@ final class AppUpdater {
     static void check(Activity activity, boolean manual) {
         if (busy) return;
         Context app = activity.getApplicationContext();
-        if (manual) Toast.makeText(app, "Procurando atualização do app…", Toast.LENGTH_SHORT).show();
+        if (manual) Toast.makeText(app, I18n.t("Procurando atualização do app…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
                 Info info = fetch(app);
@@ -148,13 +148,13 @@ final class AppUpdater {
                     if (newer && !skipped) {
                         offer(activity, info);
                     } else if (manual) {
-                        Toast.makeText(app, "O app já está na versão mais nova.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(app, I18n.t("O app já está na versão mais nova."), Toast.LENGTH_SHORT).show();
                     }
                 });
             } catch (Exception e) {
                 if (manual) {
                     activity.runOnUiThread(() -> Toast.makeText(app,
-                            "Não consegui procurar atualização. Confira a internet do celular.", Toast.LENGTH_LONG).show());
+                            I18n.t("Não consegui procurar atualização. Confira a internet do celular."), Toast.LENGTH_LONG).show());
                 }
             }
         }, "phonecode-app-update-check").start();
@@ -162,11 +162,11 @@ final class AppUpdater {
 
     private static void offer(Activity activity, Info info) {
         new AlertDialog.Builder(activity)
-                .setTitle("Atualização do app")
-                .setMessage("Há uma versão nova do app (compilação " + info.build + "). Atualizar agora?\n\n"
-                        + "A conversa e o pareamento continuam.")
-                .setPositiveButton("Atualizar", (d, w) -> install(activity, info))
-                .setNegativeButton("Depois", (d, w) ->
+                .setTitle(I18n.t("Atualização do app"))
+                .setMessage(I18n.t("Há uma versão nova do app (compilação ") + info.build + I18n.t("). Atualizar agora?\n\n")
+                        + I18n.t("A conversa e o pareamento continuam."))
+                .setPositiveButton(I18n.t("Atualizar"), (d, w) -> install(activity, info))
+                .setNegativeButton(I18n.t("Depois"), (d, w) ->
                         prefs(activity).edit().putLong("skipped_code", info.versionCode).apply())
                 .show();
     }
@@ -175,10 +175,10 @@ final class AppUpdater {
         PackageManager pm = activity.getPackageManager();
         if (!pm.canRequestPackageInstalls()) {
             new AlertDialog.Builder(activity)
-                    .setTitle("Permitir atualizações")
-                    .setMessage("Para o app se atualizar sozinho, o Android pede uma permissão uma única vez: "
-                            + "na próxima tela, ative \"Permitir desta fonte\" e volte aqui.")
-                    .setPositiveButton("Abrir", (d, w) -> {
+                    .setTitle(I18n.t("Permitir atualizações"))
+                    .setMessage(I18n.t("Para o app se atualizar sozinho, o Android pede uma permissão uma única vez: ")
+                            + I18n.t("na próxima tela, ative \"Permitir desta fonte\" e volte aqui."))
+                    .setPositiveButton(I18n.t("Abrir"), (d, w) -> {
                         try {
                             activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                     Uri.parse("package:" + activity.getPackageName())));
@@ -186,29 +186,29 @@ final class AppUpdater {
                             // Alguns aparelhos não têm essa tela.
                         }
                     })
-                    .setNegativeButton("Cancelar", null)
+                    .setNegativeButton(I18n.t("Cancelar"), null)
                     .show();
             return;
         }
         Context app = activity.getApplicationContext();
         busy = true;
-        Toast.makeText(app, "Baixando a atualização…", Toast.LENGTH_LONG).show();
+        Toast.makeText(app, I18n.t("Baixando a atualização…"), Toast.LENGTH_LONG).show();
         new Thread(() -> {
             try {
                 byte[] apk = get(info.url, MAX_APK_BYTES);
                 if (info.sha256 != null && !info.sha256.equals(sha256(apk))) {
-                    throw new IOException("O arquivo baixado veio corrompido. Tente de novo.");
+                    throw new IOException(I18n.t("O arquivo baixado veio corrompido. Tente de novo."));
                 }
                 File dir = new File(app.getCacheDir(), "update");
-                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Sem espaço para baixar.");
+                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException(I18n.t("Sem espaço para baixar."));
                 File file = new File(dir, "app.apk");
                 try (OutputStream out = new FileOutputStream(file)) {
                     out.write(apk);
                 }
                 commit(app, file);
             } catch (Exception e) {
-                String text = e.getMessage() == null ? "erro desconhecido" : e.getMessage();
-                activity.runOnUiThread(() -> Toast.makeText(app, "A atualização falhou: " + text, Toast.LENGTH_LONG).show());
+                String text = e.getMessage() == null ? I18n.t("erro desconhecido") : e.getMessage();
+                activity.runOnUiThread(() -> Toast.makeText(app, I18n.t("A atualização falhou: ") + text, Toast.LENGTH_LONG).show());
             } finally {
                 busy = false;
             }

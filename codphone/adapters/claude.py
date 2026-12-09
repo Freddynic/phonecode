@@ -25,7 +25,7 @@ PHONE_INSTRUCTIONS = (
     "O usuário controla você pelo celular, através do PhoneCóde, e pode não estar na frente do computador; "
     "pelo celular ele não consegue clicar em links nem ver a tela do PC. Quando ele pedir para abrir um site, "
     "vídeo, arquivo ou programa no computador, abra você mesmo (por exemplo com xdg-open). "
-    "Se não puder fazer algo, diga o motivo. Responda em português do Brasil, de forma curta e simples."
+    "Se não puder fazer algo, diga o motivo. Responda no idioma em que o usuário escrever (português do Brasil por padrão), de forma curta e simples."
 )
 
 # Ferramentas que só leem: o Claude Code já não pede permissão para elas.

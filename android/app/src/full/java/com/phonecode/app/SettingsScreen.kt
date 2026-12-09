@@ -153,7 +153,7 @@ private fun SettingsList(
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) turnOn() else {
             notifications = false
-            notifyHint = "O Android bloqueou as notificações do PhoneCóde. Permita em Configurações → Apps → PhoneCóde → Notificações."
+            notifyHint = tr("O Android bloqueou as notificações do PhoneCóde. Permita em Configurações → Apps → PhoneCóde → Notificações.")
         }
     }
 
@@ -167,14 +167,14 @@ private fun SettingsList(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack, modifier = Modifier.a11yButton("Voltar")) { Text("← Voltar", fontSize = 16.sp) }
+            TextButton(onClick = onBack, modifier = Modifier.a11yButton(tr("Voltar"))) { Text(tr("← Voltar"), fontSize = 16.sp) }
             Spacer(Modifier.weight(1f))
         }
-        Text("Ajustes", color = Palette.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(tr("Ajustes"), color = Palette.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
 
-        Card("Agente") {
+        Card(tr("Agente")) {
             Text(
-                "Quem responde às suas mensagens. A conversa na tela continua; cada agente guarda o próprio contexto.",
+                tr("Quem responde às suas mensagens. A conversa na tela continua; cada agente guarda o próprio contexto."),
                 color = Palette.Muted,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
@@ -196,21 +196,21 @@ private fun SettingsList(
                             Text(agent.message, color = Palette.Warn, fontSize = 12.sp, lineHeight = 17.sp)
                         }
                     }
-                    if (agent.active) Text("em uso", color = Palette.Good, fontSize = 13.sp)
+                    if (agent.active) Text(tr("em uso"), color = Palette.Good, fontSize = 13.sp)
                 }
             }
         }
 
-        Card("Computador") {
+        Card(tr("Computador")) {
             Text("${vm.host}:${vm.port}", color = Palette.Muted, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
             Text(
-                if (state.codexAvailable) "${state.agentName} disponível" else (state.codexMessage ?: "${state.agentName} indisponível"),
+                if (state.codexAvailable) trf("{0} disponível", state.agentName) else (state.codexMessage ?: trf("{0} indisponível", state.agentName)),
                 color = if (state.codexAvailable) Palette.Good else Palette.Bad,
                 fontSize = 14.sp,
             )
         }
 
-        Card("Pasta de trabalho") {
+        Card(tr("Pasta de trabalho")) {
             Text(
                 state.workspace.ifEmpty { "—" },
                 color = Palette.Muted,
@@ -220,7 +220,7 @@ private fun SettingsList(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                "O agente só mexe nos arquivos desta pasta. Trocar a pasta vale na hora e a conversa continua a mesma.",
+                tr("O agente só mexe nos arquivos desta pasta. Trocar a pasta vale na hora e a conversa continua a mesma."),
                 color = Palette.Muted,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
@@ -229,23 +229,23 @@ private fun SettingsList(
                 Text(state.settingsError ?: "", color = Palette.Bad, fontSize = 13.sp)
             }
             Button(onClick = onBrowse, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), enabled = !state.sending) {
-                Text("Trocar pasta")
+                Text(tr("Trocar pasta"))
             }
             OutlinedButton(
                 onClick = { vm.chooseWorkspace(null) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 enabled = !state.sending,
-            ) { Text("Usar a pasta padrão") }
+            ) { Text(tr("Usar a pasta padrão")) }
             if (state.sending) {
-                Text("Espere a tarefa terminar para trocar de pasta.", color = Palette.Warn, fontSize = 12.sp)
+                Text(tr("Espere a tarefa terminar para trocar de pasta."), color = Palette.Warn, fontSize = 12.sp)
             }
         }
 
-        Card("Avisos no celular") {
+        Card(tr("Avisos no celular")) {
             Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Avisar quando o agente terminar, pedir autorização ou der erro, mesmo com o app fechado.",
+                    tr("Avisar quando o agente terminar, pedir autorização ou der erro, mesmo com o app fechado."),
                     color = Palette.Muted,
                     fontSize = 13.sp,
                     lineHeight = 19.sp,
@@ -271,7 +271,7 @@ private fun SettingsList(
             if (notifyHint != null) Text(notifyHint ?: "", color = Palette.Bad, fontSize = 13.sp)
             if (notifications) {
                 Text(
-                    "Se os avisos atrasarem com a tela apagada, deixe o PhoneCóde sem restrição de bateria.",
+                    tr("Se os avisos atrasarem com a tela apagada, deixe o PhoneCóde sem restrição de bateria."),
                     color = Palette.Muted,
                     fontSize = 12.sp,
                 )
@@ -281,27 +281,27 @@ private fun SettingsList(
                     } catch (e: Exception) {
                         // Alguns aparelhos não têm essa tela.
                     }
-                }) { Text("Evitar que o Android pause os avisos") }
+                }) { Text(tr("Evitar que o Android pause os avisos")) }
             }
         }
 
-        Card("Conversa e conexão") {
+        Card(tr("Conversa e conexão")) {
             OutlinedButton(
                 onClick = { confirmErase = true },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 enabled = !state.sending,
-            ) { Text("Apagar a conversa") }
+            ) { Text(tr("Apagar a conversa")) }
             OutlinedButton(
                 onClick = { confirmDisconnect = true },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-            ) { Text("Desconectar este celular") }
+            ) { Text(tr("Desconectar este celular")) }
         }
 
-        Card("Atualizar o app") {
+        Card(tr("Atualizar o app")) {
             Text(
-                "O app confere sozinho de vez em quando. Para procurar agora, toque abaixo.",
+                tr("O app confere sozinho de vez em quando. Para procurar agora, toque abaixo."),
                 color = Palette.Muted,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
@@ -310,12 +310,12 @@ private fun SettingsList(
                 onClick = { (context as? android.app.Activity)?.let { AppUpdater.check(it, true) } },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-            ) { Text("Procurar atualização do app") }
+            ) { Text(tr("Procurar atualização do app")) }
         }
 
-        Card("Atualizar o PhoneCóde do computador") {
+        Card(tr("Atualizar o PhoneCóde do computador")) {
             Text(
-                "O computador baixa a versão nova do GitHub, instala e reinicia sozinho. A conversa e o pareamento continuam.",
+                tr("O computador baixa a versão nova do GitHub, instala e reinicia sozinho. A conversa e o pareamento continuam."),
                 color = Palette.Muted,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
@@ -329,14 +329,14 @@ private fun SettingsList(
                 enabled = !state.update.busy,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-            ) { Text("Procurar atualização") }
+            ) { Text(tr("Procurar atualização")) }
             if (state.update.canApply) {
                 Button(
                     onClick = { vm.applyUpdate() },
                     enabled = !state.update.busy && !state.sending,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
-                ) { Text("Atualizar agora") }
+                ) { Text(tr("Atualizar agora")) }
             }
         }
 
@@ -347,11 +347,11 @@ private fun SettingsList(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 10.dp),
         )
-        Card("Acessibilidade") {
-            AssistTitle("Ler as respostas em voz alta")
+        Card(tr("Acessibilidade")) {
+            AssistTitle(tr("Ler as respostas em voz alta"))
             Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "O celular fala a resposta do agente quando ela chega, com a voz do Android. Ajuda quem enxerga pouco.",
+                    tr("O celular fala a resposta do agente quando ela chega, com a voz do Android. Ajuda quem enxerga pouco."),
                     color = Palette.Muted,
                     fontSize = 13.sp,
                     lineHeight = 19.sp,
@@ -361,11 +361,11 @@ private fun SettingsList(
                 Switch(checked = Speaker.enabled, onCheckedChange = { Speaker.setEnabled(context, it) })
             }
             if (Speaker.enabled) {
-                TextButton(onClick = { Speaker.stop() }) { Text("Parar a leitura agora") }
+                TextButton(onClick = { Speaker.stop() }) { Text(tr("Parar a leitura agora")) }
             }
-            AssistTitle("Tamanho do texto")
+            AssistTitle(tr("Tamanho do texto"))
                 Text(
-                    "Aumenta as letras do app. Soma-se ao tamanho de letra escolhido nas configurações do Android.",
+                    tr("Aumenta as letras do app. Soma-se ao tamanho de letra escolhido nas configurações do Android."),
                     color = Palette.Muted,
                     fontSize = 13.sp,
                     lineHeight = 19.sp,
@@ -393,7 +393,7 @@ private fun SettingsList(
         }
 
         Text(
-            "PhoneCode ${BuildConfigVersion.name(context)}",
+            trf("PhoneCode {0}", BuildConfigVersion.name(context)),
             color = Palette.Muted,
             fontSize = 12.sp,
             modifier = Modifier.padding(bottom = 24.dp),
@@ -403,31 +403,31 @@ private fun SettingsList(
     if (confirmErase) {
         AlertDialog(
             onDismissRequest = { confirmErase = false },
-            title = { Text("Apagar a conversa?") },
-            text = { Text("A conversa desta pasta será apagada no computador e todos os celulares pareados serão desconectados. Você precisará escanear o QR de novo.") },
+            title = { Text(tr("Apagar a conversa?")) },
+            text = { Text(tr("A conversa desta pasta será apagada no computador e todos os celulares pareados serão desconectados. Você precisará escanear o QR de novo.")) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmErase = false
                     vm.endConversation(onDisconnected)
-                }) { Text("Apagar", color = Palette.Bad) }
+                }) { Text(tr("Apagar"), color = Palette.Bad) }
             },
-            dismissButton = { TextButton(onClick = { confirmErase = false }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { confirmErase = false }) { Text(tr("Cancelar")) } },
         )
     }
     if (confirmDisconnect) {
         AlertDialog(
             onDismissRequest = { confirmDisconnect = false },
-            title = { Text("Desconectar este celular?") },
-            text = { Text("O celular esquece o computador. Para usar de novo, escaneie o QR.") },
+            title = { Text(tr("Desconectar este celular?")) },
+            text = { Text(tr("O celular esquece o computador. Para usar de novo, escaneie o QR.")) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDisconnect = false
                     WatchService.stop(context)
                     Prefs.setNotificationsEnabled(context, false)
                     vm.disconnect(onDisconnected)
-                }) { Text("Desconectar", color = Palette.Bad) }
+                }) { Text(tr("Desconectar"), color = Palette.Bad) }
             },
-            dismissButton = { TextButton(onClick = { confirmDisconnect = false }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { confirmDisconnect = false }) { Text(tr("Cancelar")) } },
         )
     }
 }
@@ -454,7 +454,7 @@ private fun HeyPhoneBlock() {
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) turnOn() else {
             enabled = false
-            hint = "Sem a permissão do microfone o HeyPhone não funciona. Dá para permitir em Configurações → Apps → PhoneCode → Permissões."
+            hint = tr("Sem a permissão do microfone o HeyPhone não funciona. Dá para permitir em Configurações → Apps → PhoneCode → Permissões.")
         }
     }
     val overlayLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -465,7 +465,7 @@ private fun HeyPhoneBlock() {
         AssistTitle("HeyPhone")
         Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Diga “HeyPhone” e o app abre já ouvindo o seu pedido. O reconhecimento roda no celular, sem internet.",
+                tr("Diga “HeyPhone” e o app abre já ouvindo o seu pedido. O reconhecimento roda no celular, sem internet."),
                 color = Palette.Muted,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
@@ -490,17 +490,16 @@ private fun HeyPhoneBlock() {
         if (hint != null) Text(hint ?: "", color = Palette.Bad, fontSize = 13.sp)
         if (enabled) {
             Text(
-                "Enquanto estiver ligado, aparece a notificação “PhoneCode está ouvindo” e o celular gasta mais bateria. " +
-                    "Depois de reiniciar o celular, abra o app uma vez para ele voltar a ouvir.",
+                tr("Enquanto estiver ligado, aparece a notificação “PhoneCode está ouvindo” e o celular gasta mais bateria. Depois de reiniciar o celular, abra o app uma vez para ele voltar a ouvir."),
                 color = Palette.Muted,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
             )
             if (canOpenAlone) {
-                Text("O app pode abrir sozinho quando você chamar.", color = Palette.Good, fontSize = 12.sp)
+                Text(tr("O app pode abrir sozinho quando você chamar."), color = Palette.Good, fontSize = 12.sp)
             } else {
                 Text(
-                    "Sem a permissão abaixo, ao dizer “HeyPhone” chega um aviso para você tocar, em vez de o app abrir sozinho.",
+                    tr("Sem a permissão abaixo, ao dizer “HeyPhone” chega um aviso para você tocar, em vez de o app abrir sozinho."),
                     color = Palette.Warn,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
@@ -513,7 +512,7 @@ private fun HeyPhoneBlock() {
                     } catch (e: Exception) {
                         // Alguns aparelhos não têm essa tela.
                     }
-                }) { Text("Permitir que o app abra sozinho") }
+                }) { Text(tr("Permitir que o app abra sozinho")) }
             }
         }
     }
@@ -531,9 +530,9 @@ private fun FolderBrowser(vm: ChatViewModel, state: ChatUiState, onClose: () -> 
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onClose, modifier = Modifier.a11yButton("Cancelar")) { Text("← Cancelar", fontSize = 16.sp) }
+            TextButton(onClick = onClose, modifier = Modifier.a11yButton(tr("Cancelar"))) { Text(tr("← Cancelar"), fontSize = 16.sp) }
         }
-        Text("Escolha a pasta", color = Palette.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(tr("Escolha a pasta"), color = Palette.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text(
             folder.current.ifEmpty { "…" },
             color = Palette.Muted,
@@ -552,7 +551,7 @@ private fun FolderBrowser(vm: ChatViewModel, state: ChatUiState, onClose: () -> 
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Palette.Good, contentColor = Color(0xFF06210F)),
-        ) { Text("Usar esta pasta") }
+        ) { Text(tr("Usar esta pasta")) }
         if (folder.loading) {
             TypingDots(Modifier.padding(8.dp))
         }
@@ -560,15 +559,15 @@ private fun FolderBrowser(vm: ChatViewModel, state: ChatUiState, onClose: () -> 
             val parent = folder.parent
             if (parent != null) {
                 item(key = "up") {
-                    FolderRow("⬆  Subir um nível", "Subir um nível") { vm.browse(parent) }
+                    FolderRow(tr("⬆  Subir um nível"), tr("Subir um nível")) { vm.browse(parent) }
                 }
             }
             items(folder.entries, key = { it.path }) { entry ->
-                FolderRow("📁  ${entry.name}", "Pasta ${entry.name}") { vm.browse(entry.path) }
+                FolderRow("📁  ${entry.name}", trf("Pasta {0}", entry.name)) { vm.browse(entry.path) }
             }
             if (!folder.loading && folder.entries.isEmpty() && folder.error == null) {
                 item(key = "empty") {
-                    Text("Não há outras pastas aqui.", color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.padding(8.dp))
+                    Text(tr("Não há outras pastas aqui."), color = Palette.Muted, fontSize = 13.sp, modifier = Modifier.padding(8.dp))
                 }
             }
         }

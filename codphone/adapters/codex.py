@@ -64,7 +64,7 @@ PHONE_INSTRUCTIONS = (
     "pelo celular ele não consegue clicar em links nem ver a tela do PC. Quando ele pedir para abrir um site, "
     "vídeo, arquivo ou programa no computador, abra você mesmo (por exemplo com xdg-open), pedindo autorização "
     "se a sandbox bloquear, em vez de só mandar o link. Se não puder fazer algo, diga o motivo. "
-    "Responda em português do Brasil, de forma curta e simples."
+    "Responda no idioma em que o usuário escrever (português do Brasil por padrão), de forma curta e simples."
 )
 
 

@@ -778,7 +778,7 @@ class HttpServerTests(unittest.TestCase):
             classes = _Path(temp) / "classes"
             classes.mkdir()
             sources = [str(APP_SRC / name) for name in (
-                "InvalidLinkException.java", "PairingLink.java", "PinnedCerts.java", "PinnedHttp.java")]
+                "I18n.java", "InvalidLinkException.java", "PairingLink.java", "PinnedCerts.java", "PinnedHttp.java")]
             sources.append(str(PROJECT_ROOT / "android" / "checks" / "HttpChecks.java"))
             compiled = subprocess.run(["javac", "-d", str(classes), *sources], capture_output=True, text=True, timeout=120)
             self.assertEqual(compiled.returncode, 0, compiled.stderr)

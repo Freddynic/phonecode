@@ -38,12 +38,12 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
     private val sslFactory: SSLSocketFactory by lazy {
         val manager = object : X509TrustManager {
             override fun checkClientTrusted(chain: Array<X509Certificate>?, authType: String?) {
-                throw CertificateException("Não aceitamos certificados de cliente.")
+                throw CertificateException(tr("Não aceitamos certificados de cliente."))
             }
 
             override fun checkServerTrusted(chain: Array<X509Certificate>?, authType: String?) {
                 if (chain == null || chain.isEmpty()) {
-                    throw CertificateException("O computador não enviou certificado.")
+                    throw CertificateException(tr("O computador não enviou certificado."))
                 }
                 PinnedCerts.checkLeaf(chain[0], ca, saved.host)
             }
@@ -75,9 +75,9 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
 
     private fun lost(e: IOException): ConnectionLostException {
         val text = if (e is javax.net.ssl.SSLException) {
-            "O certificado do computador não confere. Escaneie o QR da tela do computador de novo."
+            tr("O certificado do computador não confere. Escaneie o QR da tela do computador de novo.")
         } else {
-            "Não consegui falar com o computador. Confira se o PhoneCóde está aberto e se o celular está no mesmo Wi-Fi."
+            tr("Não consegui falar com o computador. Confira se o PhoneCóde está aberto e se o celular está no mesmo Wi-Fi.")
         }
         return ConnectionLostException(text, e)
     }
@@ -90,7 +90,7 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
             while (true) {
                 val read = input.read(buffer)
                 if (read < 0) break
-                if (out.size() + read > 2 * 1024 * 1024) throw IOException("Resposta grande demais.")
+                if (out.size() + read > 2 * 1024 * 1024) throw IOException(tr("Resposta grande demais."))
                 out.write(buffer, 0, read)
             }
             return out.toString("UTF-8")
@@ -122,7 +122,7 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
         } catch (e: IOException) {
             throw lost(e)
         } catch (e: GeneralSecurityException) {
-            throw ConnectionLostException("Não foi possível iniciar a conexão segura.", e)
+            throw ConnectionLostException(tr("Não foi possível iniciar a conexão segura."), e)
         } finally {
             connection.disconnect()
         }
@@ -218,7 +218,7 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
                 }
             }
             if (!completed) {
-                throw ConnectionLostException("A transmissão foi interrompida antes da confirmação de conclusão.")
+                throw ConnectionLostException(tr("A transmissão foi interrompida antes da confirmação de conclusão."))
             }
         } catch (e: IOException) {
             throw lost(e)

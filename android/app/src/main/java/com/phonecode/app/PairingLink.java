@@ -29,26 +29,26 @@ public final class PairingLink {
 
     public static PairingLink parse(String raw) throws InvalidLinkException {
         if (raw == null || raw.trim().isEmpty() || raw.length() > 600) {
-            throw new InvalidLinkException("Esse QR não é do PhoneCóde.");
+            throw new InvalidLinkException(I18n.t("Esse QR não é do PhoneCóde."));
         }
         URI uri;
         try {
             uri = new URI(raw.trim());
         } catch (URISyntaxException e) {
-            throw new InvalidLinkException("Esse QR não é do PhoneCóde.");
+            throw new InvalidLinkException(I18n.t("Esse QR não é do PhoneCóde."));
         }
         String path = uri.getPath() == null ? "" : uri.getPath();
         if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
                 || !(path.equals("/pair") || path.equals("/paring")) || uri.getFragment() == null) {
-            throw new InvalidLinkException("Esse QR não é do PhoneCóde. Aponte a câmera para o QR que aparece na tela do computador.");
+            throw new InvalidLinkException(I18n.t("Esse QR não é do PhoneCóde. Aponte a câmera para o QR que aparece na tela do computador."));
         }
         String host = uri.getHost();
         if (!isPrivateIpv4(host)) {
-            throw new InvalidLinkException("O endereço do QR não é de uma rede local (casa ou escritório). Por segurança, o app só conecta a computadores da sua rede.");
+            throw new InvalidLinkException(I18n.t("O endereço do QR não é de uma rede local (casa ou escritório). Por segurança, o app só conecta a computadores da sua rede."));
         }
         int port = uri.getPort();
         if (port < 1 || port > 65535) {
-            throw new InvalidLinkException("Esse QR não é do PhoneCóde.");
+            throw new InvalidLinkException(I18n.t("Esse QR não é do PhoneCóde."));
         }
         String code = null;
         String fingerprint = null;
@@ -60,10 +60,10 @@ public final class PairingLink {
             }
         }
         if (code == null || !CODE.matcher(code).matches()) {
-            throw new InvalidLinkException("Esse QR não é do PhoneCóde.");
+            throw new InvalidLinkException(I18n.t("Esse QR não é do PhoneCóde."));
         }
         if (fingerprint == null || !FINGERPRINT.matcher(fingerprint).matches()) {
-            throw new InvalidLinkException("Esse QR é de uma versão antiga do PhoneCóde. Atualize o PhoneCóde no computador para a versão 0.10.0 ou mais nova e escaneie o QR de novo.");
+            throw new InvalidLinkException(I18n.t("Esse QR é de uma versão antiga do PhoneCóde. Atualize o PhoneCóde no computador para a versão 0.10.0 ou mais nova e escaneie o QR de novo."));
         }
         return new PairingLink(host, port, code, fingerprint);
     }
