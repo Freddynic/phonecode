@@ -157,6 +157,17 @@ def create_handler(
             # Deliberately do not log cookies, one-time pairing codes or message bodies.
             print(f"[{self.log_date_time_string()}] {self.client_address[0]} {fmt % args}")
 
+        def log_request(self, code: Any = "-", size: Any = "-") -> None:
+            # Pedidos que deram certo não poluem o terminal (o touchpad manda dezenas por segundo).
+            # Erros continuam aparecendo. PHONECODE_LOG_REQUESTS=1 mostra tudo.
+            try:
+                status = int(getattr(code, "value", code))
+            except (TypeError, ValueError):
+                status = 0
+            if status and status < 400 and os.environ.get("PHONECODE_LOG_REQUESTS", "") != "1":
+                return
+            super().log_request(code, size)
+
         def _local_and_same_origin(self) -> bool:
             try:
                 remote = ipaddress.ip_address(self.client_address[0])

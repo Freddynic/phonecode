@@ -558,6 +558,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 try {
                     pc.remoteEvents(batch)
+                    // No máximo ~30 envios por segundo: os movimentos do intervalo vão juntos no próximo.
+                    delay(33)
                     if (_state.value.remote.error != null) {
                         _state.update { it.copy(remote = it.remote.copy(error = null)) }
                     }
