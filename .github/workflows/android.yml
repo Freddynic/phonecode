@@ -20,9 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: '17'
@@ -32,7 +32,7 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           yes | "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager --licenses > /dev/null || true
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
         with:
           gradle-version: '8.7'
 
@@ -72,13 +72,20 @@ jobs:
 
       - name: Conferir o núcleo do app (Java puro) contra certificados reais
         run: |
-          python3 -m pip install --quiet qrcode
+          python3 -m pip install --quiet qrcode==8.2
           python3 -m unittest tests.test_android_core -v
           python3 -m unittest tests.test_http_server.HttpServerTests.test_android_http_client_talks_to_the_real_server_with_the_pinned_ca -v
 
       - name: Baixar o modelo de voz do HeyPhone (Vosk, português pequeno, Apache 2.0)
         run: |
           curl -sSfL -o modelo.zip https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip
+          # Confere a impressão digital do arquivo: se alguém trocar o modelo no site, a compilação para.
+          ESPERADO=""
+          ACHADO=$(sha256sum modelo.zip | cut -d' ' -f1)
+          echo "sha256 do modelo: $ACHADO"
+          if [ -n "$ESPERADO" ] && [ "$ACHADO" != "$ESPERADO" ]; then
+            echo "::error title=Modelo de voz diferente::O arquivo baixado não é o esperado."; exit 1
+          fi
           mkdir -p modelo && unzip -q modelo.zip -d modelo
           # A pasta de dentro do zip é a que tem o arquivo final.mdl.
           SRC=$(dirname "$(find modelo -name final.mdl | head -1)")
@@ -93,7 +100,7 @@ jobs:
         continue-on-error: true
         run: |
           sudo apt-get install -y -qq espeak-ng sox > /dev/null
-          python3 -m pip install --quiet vosk
+          python3 -m pip install --quiet vosk==0.3.45
           for frase in "rei fone" "ei fone" "hey phone"; do
             espeak-ng -v pt-br -w voz.wav "$frase"
             sox voz.wav -r 16000 -c 1 -b 16 voz16.wav
@@ -137,7 +144,7 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: PhoneCode-arquivos
           path: |

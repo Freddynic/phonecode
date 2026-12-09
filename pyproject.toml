@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "PhoneCóde contributors" }]
-dependencies = ["qrcode>=7.4", "python-xlib>=0.33"]
+dependencies = ["qrcode==8.2", "python-xlib==0.33"]
 
 [project.scripts]
 phonecode = "codphone.app:main"

@@ -39,4 +39,7 @@ Controla o Codex ou o Claude Code do computador Linux pelo celular, na rede Wi-F
   `tr("...")`/`trf("... {0}", x)` (Kotlin) ou `I18n.t(...)` (Java), com tradução em `i18n/app.en.json` e
   `i18n/app.es.json`; textos da página em `i18n/web.*.json`; mensagens do PC para o celular em
   `i18n/server.*.json`. Depois rode `python3 scripts/build_i18n.py`.
+- Segurança: versões das bibliotecas e das ações do GitHub ficam travadas (ações pelo código do commit).
+  Sugestões de fora (pull requests e Dependabot) só entram depois de revisadas: procure código escondido,
+  downloads novos, mudanças em `.github/`, no atualizador, na instalação ou na assinatura.
 - Recursos que dão mais poder sobre o PC (mouse/teclado, comandos) vêm desligados ou pedem autorização no celular.
