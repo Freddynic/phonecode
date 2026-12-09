@@ -19,6 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +51,15 @@ object Palette {
 
 @Composable
 fun PhoneCodeTheme(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    // Letra do Android × tamanho escolhido no app (Ajustes → Tamanho do texto).
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * TextSize.scale)) {
+        PhoneCodeMaterial(content)
+    }
+}
+
+@Composable
+private fun PhoneCodeMaterial(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Palette.Primary,

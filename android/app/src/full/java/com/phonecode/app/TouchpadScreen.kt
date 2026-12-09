@@ -1,5 +1,11 @@
 package com.phonecode.app
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -73,7 +79,7 @@ fun TouchpadScreen(vm: ChatViewModel, state: ChatUiState, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text("← Voltar", fontSize = 16.sp) }
+                TextButton(onClick = onBack, modifier = Modifier.a11yButton("Voltar")) { Text("← Voltar", fontSize = 16.sp) }
                 Spacer(Modifier.weight(1f))
                 Text("Mouse e teclado", color = Palette.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
@@ -153,6 +159,10 @@ private fun Pad(vm: ChatViewModel, modifier: Modifier) {
             .clip(RoundedCornerShape(24.dp))
             .background(Palette.Surface.copy(alpha = 0.85f))
             .border(BorderStroke(1.dp, Color(0xFF2B3550)), RoundedCornerShape(24.dp))
+            .semantics {
+                contentDescription = "Área do touchpad: arraste para mover o mouse e toque para clicar. " +
+                    "Com o TalkBack ligado, use os botões abaixo."
+            }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val first = awaitFirstDown(requireUnconsumed = false)
@@ -216,7 +226,7 @@ private fun Pad(vm: ChatViewModel, modifier: Modifier) {
 }
 
 @Composable
-private fun KeyChip(label: String, onClick: () -> Unit) {
+private fun KeyChip(label: String, spoken: String = label, onClick: () -> Unit) {
     Text(
         label,
         color = Palette.Text,
@@ -224,6 +234,7 @@ private fun KeyChip(label: String, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
             .background(Palette.SurfaceHigh)
+            .a11yButton(spoken)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
     )
@@ -251,24 +262,24 @@ private fun Controls(vm: ChatViewModel) {
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            KeyChip("⏯") { vm.remoteKey("PlayPause") }
-            KeyChip("🔉") { vm.remoteKey("VolumeDown") }
-            KeyChip("🔊") { vm.remoteKey("VolumeUp") }
-            KeyChip("🔇") { vm.remoteKey("Mute") }
-            KeyChip("⏮") { vm.remoteKey("Previous") }
-            KeyChip("⏭") { vm.remoteKey("Next") }
+            KeyChip("⏯", "Tocar ou pausar") { vm.remoteKey("PlayPause") }
+            KeyChip("🔉", "Diminuir o volume") { vm.remoteKey("VolumeDown") }
+            KeyChip("🔊", "Aumentar o volume") { vm.remoteKey("VolumeUp") }
+            KeyChip("🔇", "Sem som") { vm.remoteKey("Mute") }
+            KeyChip("⏮", "Anterior") { vm.remoteKey("Previous") }
+            KeyChip("⏭", "Próximo") { vm.remoteKey("Next") }
             KeyChip("Tela cheia") { vm.remoteKey("F11") }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             KeyChip("Esc") { vm.remoteKey("Esc") }
-            KeyChip("⏎") { vm.remoteKey("Enter") }
-            KeyChip("⌫") { vm.remoteKey("Backspace") }
+            KeyChip("⏎", "Enter") { vm.remoteKey("Enter") }
+            KeyChip("⌫", "Apagar") { vm.remoteKey("Backspace") }
             KeyChip("Tab") { vm.remoteKey("Tab") }
             KeyChip("Espaço") { vm.remoteKey("Space") }
-            KeyChip("←") { vm.remoteKey("Left") }
-            KeyChip("↑") { vm.remoteKey("Up") }
-            KeyChip("↓") { vm.remoteKey("Down") }
-            KeyChip("→") { vm.remoteKey("Right") }
+            KeyChip("←", "Seta para a esquerda") { vm.remoteKey("Left") }
+            KeyChip("↑", "Seta para cima") { vm.remoteKey("Up") }
+            KeyChip("↓", "Seta para baixo") { vm.remoteKey("Down") }
+            KeyChip("→", "Seta para a direita") { vm.remoteKey("Right") }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextField(

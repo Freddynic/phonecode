@@ -120,6 +120,8 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setUserAgentString(settings.getUserAgentString() + " PhoneCodeApp/" + versionName());
+        // Segue o tamanho de letra escolhido nas configurações do Android (o WebView não faz isso sozinho).
+        settings.setTextZoom(Math.round(getResources().getConfiguration().fontScale * 100));
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);

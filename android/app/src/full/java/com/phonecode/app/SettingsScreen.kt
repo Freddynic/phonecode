@@ -1,5 +1,11 @@
 package com.phonecode.app
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -99,7 +105,7 @@ fun SettingsScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     TypingDots(color = Color.White)
                     Spacer(Modifier.height(14.dp))
-                    Text(busy, color = Color.White, fontSize = 16.sp)
+                    Text(busy, color = Color.White, fontSize = 16.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
         }
@@ -161,10 +167,38 @@ private fun SettingsList(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("← Voltar", fontSize = 16.sp) }
+            TextButton(onClick = onBack, modifier = Modifier.a11yButton("Voltar")) { Text("← Voltar", fontSize = 16.sp) }
             Spacer(Modifier.weight(1f))
         }
         Text("Ajustes", color = Palette.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+
+        Card("Tamanho do texto") {
+            Text(
+                "Aumenta as letras do app. Soma-se ao tamanho de letra escolhido nas configurações do Android.",
+                color = Palette.Muted,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                TextSize.options.forEach { (value, name) ->
+                    val chosen = kotlin.math.abs(TextSize.scale - value) < 0.01f
+                    Text(
+                        name,
+                        color = if (chosen) Color.White else Palette.Text,
+                        fontSize = 14.sp,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (chosen) Palette.Primary else Palette.SurfaceHigh)
+                            .semantics { selected = chosen }
+                            .clickable(role = Role.RadioButton) { TextSize.set(context, value) }
+                            .padding(vertical = 10.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                }
+            }
+        }
 
         Card("Agente") {
             Text(
@@ -179,7 +213,8 @@ private fun SettingsList(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .background(if (agent.active) Palette.Primary.copy(alpha = 0.22f) else Palette.SurfaceHigh)
-                        .clickable(enabled = !agent.active && !state.sending) { vm.selectAgent(agent.id) }
+                        .semantics(mergeDescendants = true) { selected = agent.active }
+                        .clickable(enabled = !agent.active && !state.sending, role = Role.RadioButton) { vm.selectAgent(agent.id) }
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -236,7 +271,7 @@ private fun SettingsList(
         }
 
         Card("Avisos no celular") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "Avisar quando o agente terminar, pedir autorização ou der erro, mesmo com o app fechado.",
                     color = Palette.Muted,
@@ -400,7 +435,7 @@ private fun HeyPhoneCard() {
     }
 
     Card("HeyPhone") {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Diga “HeyPhone” e o app abre já ouvindo o seu pedido. O reconhecimento roda no celular, sem internet.",
                 color = Palette.Muted,
@@ -468,7 +503,7 @@ private fun FolderBrowser(vm: ChatViewModel, state: ChatUiState, onClose: () -> 
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onClose) { Text("← Cancelar", fontSize = 16.sp) }
+            TextButton(onClick = onClose, modifier = Modifier.a11yButton("Cancelar")) { Text("← Cancelar", fontSize = 16.sp) }
         }
         Text("Escolha a pasta", color = Palette.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text(
@@ -497,11 +532,11 @@ private fun FolderBrowser(vm: ChatViewModel, state: ChatUiState, onClose: () -> 
             val parent = folder.parent
             if (parent != null) {
                 item(key = "up") {
-                    FolderRow("⬆  Subir um nível") { vm.browse(parent) }
+                    FolderRow("⬆  Subir um nível", "Subir um nível") { vm.browse(parent) }
                 }
             }
             items(folder.entries, key = { it.path }) { entry ->
-                FolderRow("📁  ${entry.name}") { vm.browse(entry.path) }
+                FolderRow("📁  ${entry.name}", "Pasta ${entry.name}") { vm.browse(entry.path) }
             }
             if (!folder.loading && folder.entries.isEmpty() && folder.error == null) {
                 item(key = "empty") {
@@ -513,7 +548,7 @@ private fun FolderBrowser(vm: ChatViewModel, state: ChatUiState, onClose: () -> 
 }
 
 @Composable
-private fun FolderRow(label: String, onClick: () -> Unit) {
+private fun FolderRow(label: String, spoken: String, onClick: () -> Unit) {
     Text(
         label,
         color = Palette.Text,
@@ -524,6 +559,7 @@ private fun FolderRow(label: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(Palette.Surface.copy(alpha = 0.9f))
+            .a11yButton(spoken)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 13.dp),
     )

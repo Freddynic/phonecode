@@ -60,6 +60,7 @@ class NativeActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        TextSize.load(this)
 
         if (Prefs.load(this) == null) {
             startActivity(Intent(this, ConnectActivity::class.java))

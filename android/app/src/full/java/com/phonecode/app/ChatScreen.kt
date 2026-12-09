@@ -1,5 +1,12 @@
 package com.phonecode.app
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
@@ -214,7 +221,14 @@ private fun Header(state: ChatUiState, onOpenSettings: () -> Unit, onOpenTouchpa
                     transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
                     label = "subtitle",
                 ) { text ->
-                    Text(text, color = Palette.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text,
+                        color = Palette.Muted,
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
             }
         }
@@ -224,10 +238,11 @@ private fun Header(state: ChatUiState, onOpenSettings: () -> Unit, onOpenTouchpa
                     .size(44.dp)
                     .clip(CircleShape)
                     .background(Palette.Surface.copy(alpha = 0.8f))
+                    .a11yButton("Mouse e teclado do computador")
                     .clickable(onClick = onOpenTouchpad),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("🖱", color = Palette.Text, fontSize = 20.sp)
+                Text("🖱", color = Palette.Text, fontSize = fixedSp(20), modifier = Modifier.decorative())
             }
             Spacer(Modifier.size(8.dp))
         }
@@ -236,10 +251,11 @@ private fun Header(state: ChatUiState, onOpenSettings: () -> Unit, onOpenTouchpa
                 .size(44.dp)
                 .clip(CircleShape)
                 .background(Palette.Surface.copy(alpha = 0.8f))
+                .a11yButton("Ajustes")
                 .clickable(onClick = onOpenSettings),
             contentAlignment = Alignment.Center,
         ) {
-            Text("⚙", color = Palette.Text, fontSize = 20.sp)
+            Text("⚙", color = Palette.Text, fontSize = fixedSp(20), modifier = Modifier.decorative())
         }
     }
 }
@@ -421,7 +437,7 @@ private fun EmptyState(state: ChatUiState, onSuggestion: (String) -> Unit) {
                     .clip(RoundedCornerShape(14.dp))
                     .background(Palette.Surface.copy(alpha = 0.85f))
                     .border(BorderStroke(1.dp, Color(0xFF2B3550)), RoundedCornerShape(14.dp))
-                    .clickable { onSuggestion(suggestion) }
+                    .clickable(role = Role.Button) { onSuggestion(suggestion) }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             )
         }
@@ -451,6 +467,7 @@ private fun Bubble(message: ChatMessage, liveStatus: String, agentName: String) 
         if (isUser) {
             Box(
                 Modifier
+                    .semantics(mergeDescendants = true) { contentDescription = "Você:" }
                     .widthIn(max = 320.dp)
                     .clip(RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp))
                     .background(Palette.UserBubble)
@@ -463,6 +480,7 @@ private fun Bubble(message: ChatMessage, liveStatus: String, agentName: String) 
         } else {
             Column(
                 Modifier
+                    .semantics(mergeDescendants = true) {}
                     .fillMaxWidth(0.94f)
                     .clip(RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp))
                     .background(Palette.Surface.copy(alpha = 0.92f))
@@ -472,13 +490,17 @@ private fun Bubble(message: ChatMessage, liveStatus: String, agentName: String) 
                 Text(agentName, color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
                 if (message.text.isEmpty() && message.streaming) {
-                    TypingDots(Modifier.padding(vertical = 8.dp))
+                    TypingDots(
+                        Modifier
+                            .padding(vertical = 8.dp)
+                            .semantics { contentDescription = "$agentName está pensando" }
+                    )
                     if (liveStatus.isNotEmpty()) {
                         Text(liveStatus, color = Palette.Muted, fontSize = 12.sp)
                     }
                 } else {
                     SelectionContainer { RichText(message.text) }
-                    if (message.streaming) StreamingBar()
+                    if (message.streaming) Box(Modifier.decorative()) { StreamingBar() }
                     if (message.partial) {
                         Spacer(Modifier.height(6.dp))
                         Text("Resposta parcial: a transmissão foi interrompida.", color = Palette.Warn, fontSize = 12.sp)
@@ -527,7 +549,13 @@ private fun FailureCard(failure: Failure, canRestore: Boolean, onRestore: () -> 
             .border(BorderStroke(1.dp, Palette.Bad.copy(alpha = 0.5f)), RoundedCornerShape(16.dp))
             .padding(14.dp)
     ) {
-        Text(failure.message, color = Palette.Text, fontSize = 14.sp, lineHeight = 20.sp)
+        Text(
+            failure.message,
+            color = Palette.Text,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
         Spacer(Modifier.height(8.dp))
         Text("Detalhe técnico:", color = Palette.Muted, fontSize = 12.sp)
         SelectionContainer {
@@ -561,6 +589,7 @@ private fun ApprovalsPanel(approvals: List<ApprovalItem>, onDecide: (String, Boo
                     PulseDot(Palette.Warn, pulsing = true)
                     Text(
                         if (approvals.size > 1) "Pedido de autorização (+${approvals.size - 1})" else "Pedido de autorização",
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                         color = Palette.Warn,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -686,13 +715,20 @@ private fun ActionButton(mode: String, enabled: Boolean, onClick: () -> Unit) {
             .clip(CircleShape)
             .background(if (mode == "mic") Brush.linearGradient(listOf(Palette.Surface, Palette.SurfaceHigh)) else Palette.UserBubble)
             .alpha(if (enabled) 1f else 0.45f)
+            .a11yButton(
+                when (mode) {
+                    "sending" -> "Enviando"
+                    "mic" -> "Falar o pedido"
+                    else -> "Enviar"
+                }
+            )
             .clickable(interactionSource = interaction, indication = null, enabled = enabled && mode != "sending", onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         when (mode) {
             "sending" -> CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(24.dp))
-            "mic" -> Text("🎙", fontSize = 22.sp)
-            else -> Text("↑", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            "mic" -> Text("🎙", fontSize = fixedSp(22), modifier = Modifier.decorative())
+            else -> Text("↑", color = Color.White, fontSize = fixedSp(26), fontWeight = FontWeight.Bold, modifier = Modifier.decorative())
         }
     }
 }

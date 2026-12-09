@@ -180,7 +180,7 @@ private fun CodeCard(language: String, code: String) {
                 fontSize = 12.sp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .clickable {
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                         copy(context, code)
                         copied = true
                     }
