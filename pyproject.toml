@@ -8,7 +8,7 @@ version = "0.14.0"
 description = "PhoneCóde — Linux-first mobile control plane for AI agents"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "PolyForm-Noncommercial-1.0.0" }
+license = { text = "MIT" }
 authors = [{ name = "PhoneCóde contributors" }]
 dependencies = ["qrcode>=7.4", "python-xlib>=0.33"]
 

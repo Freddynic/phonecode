@@ -24,18 +24,15 @@ class UiPreferencesAndLegalDocsTests(unittest.TestCase):
         for filename in ("terms.html", "privacy.html", "license.html"):
             self.assertTrue((WEB / filename).is_file(), filename)
 
-    def test_project_uses_polyform_noncommercial_with_required_notice_and_no_open_source_claim(self):
+    def test_project_is_open_source_under_mit(self):
         license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
-        self.assertTrue(license_text.startswith(
-            "Required Notice: Copyright 2026 V.IsaacFreddy (https://github.com/Freddynic/phonecode)\n"))
-        self.assertIn("# PolyForm Noncommercial License 1.0.0", license_text)
-        self.assertIn("32 days of receiving notice", license_text)
+        self.assertTrue(license_text.startswith("MIT License\n"))
+        self.assertIn("Copyright (c) 2026 V.IsaacFreddy", license_text)
         summary = (ROOT / "docs" / "legal" / "LICENCA.md").read_text(encoding="utf-8")
-        self.assertIn("PolyForm Noncommercial License 1.0.0", summary)
-        self.assertIn("Não é \"Open Source\" no sentido formal", summary)
+        self.assertIn("Licença MIT", summary)
+        self.assertNotIn("comercial", summary.lower())
         pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('license = { text = "PolyForm-Noncommercial-1.0.0" }', pyproject)
-        self.assertFalse((ROOT / "docs" / "legal" / "LICENSE-DRAFT.md").exists())
+        self.assertIn('license = { text = "MIT" }', pyproject)
 
     def test_terms_and_privacy_name_the_owner_contact_and_cover_the_android_app(self):
         terms = (ROOT / "docs" / "legal" / "TERMS_OF_USE.md").read_text(encoding="utf-8")
@@ -62,7 +59,7 @@ class UiPreferencesAndLegalDocsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         license_page = (WEB / "license.html").read_text(encoding="utf-8")
         self.assertIn("Licença do projeto", license_page)
-        self.assertIn("Required Notice: Copyright 2026 V.IsaacFreddy", license_page)
+        self.assertIn("Copyright (c) 2026 V.IsaacFreddy", license_page)
 
     def test_privacy_document_discloses_external_codex_flow_and_has_no_telegram(self):
         privacy = (ROOT / "docs" / "legal" / "PRIVACY_POLICY.md").read_text(encoding="utf-8")

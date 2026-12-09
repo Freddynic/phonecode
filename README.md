@@ -38,4 +38,4 @@ Tudo roda na rede local, com pareamento por QR Code e HTTPS. O app só confia no
 
 ## Licença
 
-Uso gratuito e não comercial: PolyForm Noncommercial 1.0.0 ([`LICENSE`](LICENSE), resumo em [`LICENCA.md`](docs/legal/LICENCA.md)). Termos: [`TERMS_OF_USE.md`](docs/legal/TERMS_OF_USE.md). Privacidade: [`PRIVACY_POLICY.md`](docs/legal/PRIVACY_POLICY.md).
+Código aberto, Licença MIT ([`LICENSE`](LICENSE), resumo em [`LICENCA.md`](docs/legal/LICENCA.md)). Termos: [`TERMS_OF_USE.md`](docs/legal/TERMS_OF_USE.md). Privacidade: [`PRIVACY_POLICY.md`](docs/legal/PRIVACY_POLICY.md).

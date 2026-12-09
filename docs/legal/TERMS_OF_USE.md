@@ -18,10 +18,8 @@ políticas da OpenAI e dos demais serviços e componentes que utilizar.
 
 ## 3. Licença e gratuidade
 
-O PhoneCóde é gratuito para uso não comercial, nos termos da **PolyForm Noncommercial License 1.0.0** (arquivo
-`LICENSE`; resumo em `docs/legal/LICENCA.md`). Uso comercial, como vender o app, cobrar pelo acesso ou oferecê-lo
-como serviço pago, exige autorização escrita do titular. Como restringe o uso comercial, a licença não é "Open
-Source" no sentido formal da Open Source Initiative.
+O PhoneCóde é gratuito e de código aberto, sob a **Licença MIT** (arquivo `LICENSE`; resumo em
+`docs/legal/LICENCA.md`). Qualquer pessoa pode usar, modificar e compartilhar, mantendo o aviso de copyright.
 
 ## 4. Uso responsável
 
@@ -67,5 +65,5 @@ informadas nas notas da versão.
 
 ## 10. Contato
 
-Titular: V.IsaacFreddy. Contato, dúvidas e pedidos de autorização comercial: pela página do projeto no GitHub,
+Autor: V.IsaacFreddy. Contato e dúvidas: pela página do projeto no GitHub,
 <https://github.com/Freddynic/phonecode>.

@@ -160,7 +160,7 @@ jobs:
 
           Depois, abra o PhoneCóde no computador e escaneie o QR Code com o app.
 
-          Licença: PolyForm Noncommercial 1.0.0 (uso gratuito, não comercial). Compilado automaticamente a partir do commit ${GITHUB_SHA::7}.
+          Licença: MIT (código aberto). Compilado automaticamente a partir do commit ${GITHUB_SHA::7}.
           NOTAS
           TITLE="PhoneCóde ${VERSION} (compilação ${{ github.run_number }})"
           # Atualiza a página existente em vez de apagar e recriar: assim ela nunca some
