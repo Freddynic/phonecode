@@ -207,6 +207,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        AppUpdater.autoCheck(this);
+    }
+
+    @Override
     protected void onPause() {
         CookieManager.getInstance().flush();
         super.onPause();

@@ -294,7 +294,21 @@ private fun SettingsList(
 
         HeyPhoneCard()
 
-        Card("Atualizar o PhoneCóde") {
+        Card("Atualizar o app") {
+            Text(
+                "O app confere sozinho de vez em quando. Para procurar agora, toque abaixo.",
+                color = Palette.Muted,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+            )
+            OutlinedButton(
+                onClick = { (context as? android.app.Activity)?.let { AppUpdater.check(it, true) } },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+            ) { Text("Procurar atualização do app") }
+        }
+
+        Card("Atualizar o PhoneCóde do computador") {
             Text(
                 "O computador baixa a versão nova do GitHub, instala e reinicia sozinho. A conversa e o pareamento continuam.",
                 color = Palette.Muted,

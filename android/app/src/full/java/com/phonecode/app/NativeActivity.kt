@@ -153,6 +153,7 @@ class NativeActivity : ComponentActivity() {
         super.onResume()
         visible = true
         HeyPhoneService.cancelAlert(this)
+        AppUpdater.autoCheck(this)
         if (pendingListen) {
             pendingListen = false
             listen()
