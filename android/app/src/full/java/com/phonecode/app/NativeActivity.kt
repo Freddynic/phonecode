@@ -61,6 +61,7 @@ class NativeActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         TextSize.load(this)
+        Speaker.load(this)
 
         if (Prefs.load(this) == null) {
             startActivity(Intent(this, ConnectActivity::class.java))
@@ -163,6 +164,7 @@ class NativeActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        Speaker.stop()
         HeyPhoneService.resumeListening()
     }
 

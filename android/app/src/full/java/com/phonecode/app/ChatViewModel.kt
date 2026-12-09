@@ -252,6 +252,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val current = _state.value
         if (clean.isEmpty() || current.sending || current.phase != Phase.Ready || !current.codexAvailable) return
         val assistantId = nextId()
+        Speaker.stop()
         _state.update {
             it.copy(
                 sending = true,
@@ -303,6 +304,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                             } else m
                         },
                     )
+                }
+                // Assist: lê a resposta em voz alta, se a opção estiver ligada.
+                if (Speaker.enabled) {
+                    _state.value.messages.firstOrNull { it.id == assistantId }?.let { Speaker.speak(it.text) }
                 }
             } catch (e: Exception) {
                 val interrupted = e is ConnectionLostException

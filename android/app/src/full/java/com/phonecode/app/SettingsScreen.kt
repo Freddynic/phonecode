@@ -172,34 +172,6 @@ private fun SettingsList(
         }
         Text("Ajustes", color = Palette.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
 
-        Card("Tamanho do texto") {
-            Text(
-                "Aumenta as letras do app. Soma-se ao tamanho de letra escolhido nas configurações do Android.",
-                color = Palette.Muted,
-                fontSize = 13.sp,
-                lineHeight = 19.sp,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextSize.options.forEach { (value, name) ->
-                    val chosen = kotlin.math.abs(TextSize.scale - value) < 0.01f
-                    Text(
-                        name,
-                        color = if (chosen) Color.White else Palette.Text,
-                        fontSize = 14.sp,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (chosen) Palette.Primary else Palette.SurfaceHigh)
-                            .semantics { selected = chosen }
-                            .clickable(role = Role.RadioButton) { TextSize.set(context, value) }
-                            .padding(vertical = 10.dp),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    )
-                }
-            }
-        }
-
         Card("Agente") {
             Text(
                 "Quem responde às suas mensagens. A conversa na tela continua; cada agente guarda o próprio contexto.",
@@ -327,8 +299,6 @@ private fun SettingsList(
             ) { Text("Desconectar este celular") }
         }
 
-        HeyPhoneCard()
-
         Card("Atualizar o app") {
             Text(
                 "O app confere sozinho de vez em quando. Para procurar agora, toque abaixo.",
@@ -368,6 +338,58 @@ private fun SettingsList(
                     shape = RoundedCornerShape(14.dp),
                 ) { Text("Atualizar agora") }
             }
+        }
+
+        Text(
+            "Assist",
+            color = Palette.Text,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+        Card("Acessibilidade") {
+            AssistTitle("Ler as respostas em voz alta")
+            Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "O celular fala a resposta do agente quando ela chega, com a voz do Android. Ajuda quem enxerga pouco.",
+                    color = Palette.Muted,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.padding(4.dp))
+                Switch(checked = Speaker.enabled, onCheckedChange = { Speaker.setEnabled(context, it) })
+            }
+            if (Speaker.enabled) {
+                TextButton(onClick = { Speaker.stop() }) { Text("Parar a leitura agora") }
+            }
+            AssistTitle("Tamanho do texto")
+                Text(
+                    "Aumenta as letras do app. Soma-se ao tamanho de letra escolhido nas configurações do Android.",
+                    color = Palette.Muted,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextSize.options.forEach { (value, name) ->
+                        val chosen = kotlin.math.abs(TextSize.scale - value) < 0.01f
+                        Text(
+                            name,
+                            color = if (chosen) Color.White else Palette.Text,
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (chosen) Palette.Primary else Palette.SurfaceHigh)
+                                .semantics { selected = chosen }
+                                .clickable(role = Role.RadioButton) { TextSize.set(context, value) }
+                                .padding(vertical = 10.dp),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                    }
+                }
+            HeyPhoneBlock()
         }
 
         Text(
@@ -411,7 +433,12 @@ private fun SettingsList(
 }
 
 @Composable
-private fun HeyPhoneCard() {
+private fun AssistTitle(text: String) {
+    Text(text, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
+}
+
+@Composable
+private fun HeyPhoneBlock() {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(HeyPhoneService.isEnabled(context) && HeyPhoneService.hasMicPermission(context)) }
     var hint by remember { mutableStateOf<String?>(null) }
@@ -434,7 +461,8 @@ private fun HeyPhoneCard() {
         canOpenAlone = Settings.canDrawOverlays(context)
     }
 
-    Card("HeyPhone") {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AssistTitle("HeyPhone")
         Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Diga “HeyPhone” e o app abre já ouvindo o seu pedido. O reconhecimento roda no celular, sem internet.",
