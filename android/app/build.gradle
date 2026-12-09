@@ -100,5 +100,5 @@ dependencies {
 
     // PhoneCode: HeyPhone (reconhecimento de voz no próprio celular, sem internet).
     fullImplementation 'com.alphacephei:vosk-android:0.3.47@aar'
-    fullImplementation 'net.java.dev.jna:jna:5.13.0@aar'
+    fullImplementation 'net.java.dev.jna:jna:5.19.1@aar'
 }
