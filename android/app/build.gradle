@@ -88,7 +88,7 @@ dependencies {
 
     // PhoneCode: tela nativa (Jetpack Compose).
     fullImplementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
-    fullImplementation platform('androidx.compose:compose-bom:2024.06.00')
+    fullImplementation platform('androidx.compose:compose-bom:2026.12.00')
     fullImplementation 'androidx.compose.ui:ui'
     fullImplementation 'androidx.compose.foundation:foundation'
     fullImplementation 'androidx.compose.animation:animation'
