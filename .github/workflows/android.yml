@@ -80,7 +80,7 @@ jobs:
         run: |
           curl -sSfL -o modelo.zip https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip
           # Confere a impressão digital do arquivo: se alguém trocar o modelo no site, a compilação para.
-          ESPERADO=""
+          ESPERADO="6e1ce909032e1afa7a88e68a3d628ecafff302bdf195befab308826c395e93b7"
           ACHADO=$(sha256sum modelo.zip | cut -d' ' -f1)
           echo "sha256 do modelo: $ACHADO"
           if [ -n "$ESPERADO" ] && [ "$ACHADO" != "$ESPERADO" ]; then
