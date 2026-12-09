@@ -420,7 +420,7 @@ private fun EmptyState(state: ChatUiState, onSuggestion: (String) -> Unit) {
         Text(tr("O que vamos fazer?"), color = Palette.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         Text(
-            trf("O {0} trabalha no seu computador, na pasta {1}", state.agentName, state.workspace.trimEnd('/').substringAfterLast('/').ifEmpty {)escolhida" }}.",
+            trf("O {0} trabalha no seu computador, na pasta {1}.", state.agentName, state.workspace.trimEnd('/').substringAfterLast('/').ifEmpty { tr("escolhida") }),
             color = Palette.Muted,
             fontSize = 14.sp,
             lineHeight = 20.sp,

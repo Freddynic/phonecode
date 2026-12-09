@@ -149,7 +149,7 @@ class HeyPhoneService : Service(), RecognitionListener {
             },
             { error ->
                 loading = false
-                showProblem(trf("Não consegui preparar o reconhecimento de voz: {0}", error.message ?:)erro desconhecido"}")
+                showProblem(trf("Não consegui preparar o reconhecimento de voz: {0}", error.message ?: tr("erro desconhecido")))
                 setEnabled(this, false)
                 stopSelf()
             },
