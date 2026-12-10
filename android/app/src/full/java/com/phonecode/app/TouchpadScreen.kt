@@ -38,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,24 +51,57 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.os.SystemClock
+import android.view.Window
+import android.view.WindowManager
 import kotlin.math.abs
 import kotlin.math.min
 
 /** Celular como touchpad e teclado do computador. */
 @Composable
 fun TouchpadScreen(vm: ChatViewModel, state: ChatUiState, onBack: () -> Unit) {
-    LaunchedEffect(Unit) { vm.loadRemote() }
-    LaunchedEffect(Unit) { vm.remoteLoop() }
     val remote = state.remote
+    // Último toque na tela (sem atrapalhar os gestos do touchpad).
+    val lastTouch = remember { longArrayOf(SystemClock.uptimeMillis()) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        // Roda só com a tela acesa; ao acender de novo, confere a conexão na hora e recomeça o envio.
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            lastTouch[0] = SystemClock.uptimeMillis()
+            vm.loadRemote()
+            vm.remoteLoop()
+        }
+    }
+    DimWhenIdle(active = remote.enabled) { maxOf(lastTouch[0], vm.lastRemoteActivity) }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        lastTouch[0] = SystemClock.uptimeMillis()
+                    }
+                }
+            }
+    ) {
         AuroraBackground()
         Column(
             Modifier
@@ -100,6 +134,54 @@ fun TouchpadScreen(vm: ChatViewModel, state: ChatUiState, onBack: () -> Unit) {
             }
         }
     }
+}
+
+/** Sem mexer por este tempo, a tela vai para o brilho mínimo (sem apagar). */
+private const val DIM_AFTER_MS = 20_000L
+
+/**
+ * Com o controle ligado, a tela não entra em descanso enquanto o touchpad estiver aberto,
+ * mas escurece quando fica parada e volta ao brilho normal no primeiro toque (gasta menos bateria).
+ */
+@Composable
+private fun DimWhenIdle(active: Boolean, lastActivity: () -> Long) {
+    val view = LocalView.current
+    val window = remember(view) { view.context.findActivity()?.window }
+    DisposableEffect(active) {
+        view.keepScreenOn = active
+        onDispose {
+            view.keepScreenOn = false
+            window.setBrightness(null)
+        }
+    }
+    LaunchedEffect(active) {
+        if (!active) return@LaunchedEffect
+        var dimmed = false
+        while (true) {
+            val idle = SystemClock.uptimeMillis() - lastActivity() >= DIM_AFTER_MS
+            if (idle != dimmed) {
+                dimmed = idle
+                window.setBrightness(if (idle) 0.01f else null)
+            }
+            delay(250)
+        }
+    }
+}
+
+private fun Window?.setBrightness(value: Float?) {
+    val window = this ?: return
+    val target = value ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+    val attrs = window.attributes
+    if (attrs.screenBrightness != target) {
+        attrs.screenBrightness = target
+        window.attributes = attrs
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable

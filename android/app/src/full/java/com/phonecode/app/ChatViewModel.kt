@@ -2,6 +2,7 @@ package com.phonecode.app
 
 import android.app.Application
 import android.os.Build
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -464,6 +465,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private var moveY = 0f
     private var scrollY = 0f
 
+    /** Hora do último comando enviado ao PC (usado para escurecer a tela quando o touchpad fica parado). */
+    @Volatile var lastRemoteActivity = 0L
+        private set
+
     private fun applyRemote(json: JSONObject) {
         _state.update {
             it.copy(
@@ -553,6 +558,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Manda os eventos acumulados, um lote por vez e na ordem, enquanto a tela do touchpad estiver aberta. */
     suspend fun remoteLoop() {
+        // Recomeça limpo (ao abrir o touchpad ou ao acender a tela): descarta movimentos antigos.
+        synchronized(remoteLock) {
+            remoteQueue.clear()
+            moveX = 0f
+            moveY = 0f
+            scrollY = 0f
+        }
         withContext(Dispatchers.IO) {
             while (true) {
                 val pc = client
@@ -563,6 +575,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 try {
                     pc.remoteEvents(batch)
+                    lastRemoteActivity = SystemClock.uptimeMillis()
                     // No máximo ~30 envios por segundo: os movimentos do intervalo vão juntos no próximo.
                     delay(33)
                     if (_state.value.remote.error != null) {

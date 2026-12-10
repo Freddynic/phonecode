@@ -59,11 +59,11 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
     val port: Int get() = saved.port
     val origin: String get() = saved.origin()
 
-    private fun open(method: String, path: String, readTimeoutMs: Int, accept: String): HttpsURLConnection {
+    private fun open(method: String, path: String, readTimeoutMs: Int, accept: String, connectTimeoutMs: Int = 8000): HttpsURLConnection {
         val connection = URL("https://${saved.host}:${saved.port}$path").openConnection() as HttpsURLConnection
         connection.sslSocketFactory = sslFactory
         connection.hostnameVerifier = HostnameVerifier { name, _ -> name == saved.host }
-        connection.connectTimeout = 8000
+        connection.connectTimeout = connectTimeoutMs
         connection.readTimeout = readTimeoutMs
         connection.instanceFollowRedirects = false
         connection.requestMethod = method
@@ -103,8 +103,10 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
         JSONObject()
     }
 
-    private fun request(method: String, path: String, body: JSONObject? = null, readTimeoutMs: Int = 20000): JSONObject {
-        val connection = open(method, path, readTimeoutMs, "application/json")
+    private fun request(
+        method: String, path: String, body: JSONObject? = null, readTimeoutMs: Int = 20000, connectTimeoutMs: Int = 8000,
+    ): JSONObject {
+        val connection = open(method, path, readTimeoutMs, "application/json", connectTimeoutMs)
         try {
             if (body != null) {
                 connection.doOutput = true
@@ -176,8 +178,9 @@ class PcClient(private val context: Context, private val saved: Prefs.Saved) {
     fun remoteEnable(enabled: Boolean): JSONObject =
         request("POST", "/api/remote/enable", JSONObject().put("enabled", enabled))
 
+    // Prazo curto: se a conexão "dormiu" junto com o celular, falha logo e a próxima já funciona.
     fun remoteEvents(events: org.json.JSONArray) {
-        request("POST", "/api/remote/events", JSONObject().put("events", events), 8000)
+        request("POST", "/api/remote/events", JSONObject().put("events", events), readTimeoutMs = 3000, connectTimeoutMs = 3000)
     }
 
     fun revokeSelf() {
