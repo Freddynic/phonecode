@@ -84,7 +84,7 @@ android {
 dependencies {
     // Leitor de QR Code (não depende dos Serviços do Google Play).
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
-    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'com.google.zxing:core:3.5.4'
 
     // PhoneCode: tela nativa (Jetpack Compose).
     fullImplementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
@@ -100,5 +100,5 @@ dependencies {
 
     // PhoneCode: HeyPhone (reconhecimento de voz no próprio celular, sem internet).
     fullImplementation 'com.alphacephei:vosk-android:0.3.47@aar'
-    fullImplementation 'net.java.dev.jna:jna:5.13.0@aar'
+    fullImplementation 'net.java.dev.jna:jna:5.19.1@aar'
 }
