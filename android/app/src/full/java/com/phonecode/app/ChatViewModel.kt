@@ -618,8 +618,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update { it.copy(update = UpdateUi(text = e.message ?: tr("Não consegui começar a atualização."), canApply = true)) }
                 return@launch
             }
-            var restarting = false
-            repeat(150) {
+            // Depois de instalar, o PhoneCóde fecha por completo no computador; o usuário abre de novo lá.
+            val closed = tr("Atualizado. O PhoneCóde fechou no computador; abra de novo lá para usar a versão nova.")
+            repeat(300) {
                 delay(2000)
                 try {
                     val json = io { pc.updateStatus() }
@@ -628,20 +629,19 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                         _state.update { it.copy(update = UpdateUi(text = I18n.server(json.str("message")))) }
                         return@launch
                     }
-                    if (restarting || phase == "idle") {
-                        _state.update { it.copy(update = UpdateUi(text = tr("Pronto: o PhoneCóde foi atualizado."))) }
-                        refresh()
+                    if (phase == "closing") {
+                        _state.update { it.copy(update = UpdateUi(text = closed)) }
                         return@launch
                     }
                     _state.update { it.copy(update = UpdateUi(busy = true, text = I18n.server(json.str("message", tr("Atualizando…"))))) }
                 } catch (e: ConnectionLostException) {
-                    restarting = true
-                    _state.update { it.copy(update = UpdateUi(busy = true, text = tr("Reiniciando o PhoneCóde no computador…"))) }
+                    _state.update { it.copy(update = UpdateUi(text = closed)) }
+                    return@launch
                 } catch (e: ApiException) {
-                    restarting = true
+                    // Resposta de erro passageira: continua acompanhando.
                 }
             }
-            _state.update { it.copy(update = UpdateUi(text = tr("O computador demorou para voltar. Confira se o PhoneCóde está aberto nele."))) }
+            _state.update { it.copy(update = UpdateUi(text = tr("A atualização está demorando. Confira o PhoneCóde no computador."))) }
         }
     }
 

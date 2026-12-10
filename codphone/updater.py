@@ -1,7 +1,7 @@
 """Atualização do PhoneCóde pelo celular.
 
 Confere a página de Releases do GitHub (repositório público), baixa o zip do computador,
-confere o arquivo, instala por cima com o pip do próprio PhoneCóde e pede para reiniciar.
+confere o arquivo, instala por cima com o pip do próprio PhoneCóde e fecha o PhoneCóde (o usuário abre de novo).
 Se algo falhar antes da instalação terminar, a versão atual continua funcionando.
 """
 
@@ -111,23 +111,23 @@ class Updater:
         self,
         state_file: Path,
         *,
-        request_restart: Callable[[], None] | None = None,
+        request_close: Callable[[], None] | None = None,
         is_busy: Callable[[], bool] | None = None,
         fetch: Callable[[], dict[str, Any]] = fetch_latest,
         download: Callable[[str], bytes] | None = None,
         install: Callable[[Path], None] | None = None,
     ) -> None:
         self.state_file = state_file
-        self.request_restart = request_restart
+        self.request_close = request_close
         self.is_busy = is_busy or (lambda: False)
         self._fetch = fetch
         self._download = download or (lambda url: _get(url, timeout=120, accept="application/octet-stream"))
         self._install = install or self._pip_install
         self._lock = threading.Lock()
-        self._phase = "idle"  # idle | checking | downloading | installing | restarting | error | done
+        self._phase = "idle"  # idle | checking | downloading | installing | closing | error
         self._message = ""
         self._latest: dict[str, Any] | None = None
-        self.restart_requested = False
+        self.close_requested = False
 
     # ---- estado ----
 
@@ -187,7 +187,7 @@ class Updater:
 
     def start(self) -> None:
         with self._lock:
-            if self._phase in {"checking", "downloading", "installing", "restarting"}:
+            if self._phase in {"checking", "downloading", "installing", "closing"}:
                 raise UpdateError("Já tem uma atualização em andamento.")
         if self.is_busy():
             raise UpdateError("Espere o Codex terminar a tarefa atual antes de atualizar.")
@@ -204,7 +204,7 @@ class Updater:
                 raise UpdateError("O arquivo baixado é grande demais; atualização cancelada.")
             if latest.get("sha256") and hashlib.sha256(data).hexdigest() != latest["sha256"].lower():
                 raise UpdateError("O arquivo baixado veio corrompido (a conferência falhou). Tente de novo.")
-            self._set("installing", "Instalando… o PhoneCóde vai reiniciar sozinho.")
+            self._set("installing", "Instalando… depois o PhoneCóde vai fechar.")
             with tempfile.TemporaryDirectory(prefix="phonecode-update-") as temp:
                 zip_path = Path(temp) / latest["name"]
                 zip_path.write_bytes(data)
@@ -217,11 +217,11 @@ class Updater:
                     raise UpdateError("O arquivo baixado não é um zip válido. Tente de novo.") from exc
                 self._install(project)
             self._remember(latest)
-            self.restart_requested = True
-            self._set("restarting", "Atualizado. Reiniciando o PhoneCóde…")
-            if self.request_restart is not None:
-                # Dá tempo de o celular receber a resposta antes de reiniciar.
-                threading.Timer(1.5, self.request_restart).start()
+            self.close_requested = True
+            self._set("closing", "Atualizado. O PhoneCóde vai fechar; abra de novo no computador para usar a versão nova.")
+            if self.request_close is not None:
+                # Dá tempo de o celular receber a resposta antes de fechar.
+                threading.Timer(3, self.request_close).start()
         except UpdateError as exc:
             self._set("error", f"{exc} O PhoneCóde continua na versão atual.")
         except Exception as exc:  # pragma: no cover - proteção final
@@ -239,19 +239,4 @@ class Updater:
             raise UpdateError("A instalação falhou (o pip não conseguiu instalar a versão nova).")
 
 
-def restart_command(argv: list[str] | None = None) -> list[str]:
-    """Comando para reiniciar o PhoneCóde com os mesmos argumentos, sem abrir o navegador de novo."""
-    args = list(sys.argv[1:] if argv is None else argv)
-    if "--no-open" not in args and "--headless" not in args:
-        args.append("--no-open")
-    return [sys.executable, "-m", "phonecode", *args]
-
-
-def restart_now() -> None:  # pragma: no cover - troca o processo
-    command = restart_command()
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os.execv(command[0], command)
-
-
-__all__ = ["Updater", "UpdateError", "fetch_latest", "restart_command", "restart_now"]
+__all__ = ["Updater", "UpdateError", "fetch_latest"]

@@ -1,4 +1,4 @@
-# PhoneCóde 0.14.0
+# PhoneCóde 0.14.1
 
 Controle o Codex ou o Claude do seu computador Linux pelo celular, na sua rede Wi-Fi.
 

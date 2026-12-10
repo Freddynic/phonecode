@@ -1,6 +1,6 @@
 # Termos de Uso — PhoneCóde
 
-Revisão de 7 de dezembro de 2026 (versão 0.14.0). Titular do projeto: V.IsaacFreddy. Estes termos foram escritos
+Revisão de 7 de dezembro de 2026 (versão 0.14.1). Titular do projeto: V.IsaacFreddy. Estes termos foram escritos
 em linguagem simples e **não passaram por revisão de advogado**.
 
 ## 1. O que é o PhoneCóde

@@ -16,7 +16,7 @@ android {
         targetSdk 34
         // O GitHub passa o número da compilação para que cada APK novo possa atualizar o anterior.
         versionCode = (project.findProperty('appVersionCode') ?: '1') as Integer
-        versionName '0.14.0'
+        versionName '0.14.1'
     }
 
     // Duas versões do mesmo código:

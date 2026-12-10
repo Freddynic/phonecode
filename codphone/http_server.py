@@ -1050,7 +1050,7 @@ def build_server(
     system_preparation_manager = system_preparation_manager or SystemPreparationManager()
     updater = updater or Updater(
         settings.base_dir / "update_state.json",
-        request_restart=shutdown_event.set if shutdown_event is not None else None,
+        request_close=shutdown_event.set if shutdown_event is not None else None,
     )
     handler = create_handler(
         settings, pairing, sessions, agents, approvals, conversation_store,

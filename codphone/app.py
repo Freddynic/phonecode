@@ -226,7 +226,11 @@ h1{{font-size:1.45rem;margin:0}}.version{{font-size:.78rem;color:#91a0ba;margin-
 <div class="stop"><form method="post" action="{safe_shutdown_url}" onsubmit="return confirm('Encerrar o PhoneCóde e desconectar todos os celulares?')"><input type="hidden" name="token" value="{safe_shutdown_token}"><button type="submit">Desconectar celulares e encerrar</button></form><p class="hint">Encerra o servidor e o processo do Codex. Não desliga o Linux nem apaga seus dados.</p></div>
 </main><script>
 const qrImage=document.getElementById("qr");
-setInterval(()=>{{qrImage.src="pairing-qr.svg?t="+Date.now()}},1500);
+let qrFailures=0;
+qrImage.onload=()=>{{qrFailures=0}};
+// Quando o PhoneCóde fecha, o QR é apagado: avisa que esta aba já pode ser fechada.
+qrImage.onerror=()=>{{if(++qrFailures>=2){{document.querySelector("main").innerHTML='<div class="brand"><span class="mark">PC</span><h1>PhoneCóde fechado</h1></div><p>Pode fechar esta aba. Para usar de novo, abra o PhoneCóde pelo ícone.</p>'}}}};
+setInterval(()=>{{if(qrFailures<2)qrImage.src="pairing-qr.svg?t="+Date.now()}},1500);
 </script></body></html>"""
 
     display_path = settings.base_dir / "pairing-display.html"
@@ -483,9 +487,6 @@ def main() -> None:
         if previous_sighup is not None:
             signal.signal(signal.SIGHUP, previous_sighup)
 
-    # Atualizado pelo celular: reinicia já com a versão nova (mesmos argumentos, sem abrir o navegador).
-    if secure_server is not None and getattr(getattr(secure_server, "updater", None), "restart_requested", False):
-        from .updater import restart_now
-
-        print("\nPhoneCóde atualizado. Reiniciando...")
-        restart_now()
+    # Atualizado pelo celular: o PhoneCóde fecha por completo; o usuário abre de novo quando quiser.
+    if secure_server is not None and getattr(getattr(secure_server, "updater", None), "close_requested", False):
+        print("\nPhoneCóde atualizado e fechado. Abra de novo pelo ícone para usar a versão nova.")

@@ -315,7 +315,7 @@ private fun SettingsList(
 
         Card(tr("Atualizar o PhoneCóde do computador")) {
             Text(
-                tr("O computador baixa a versão nova do GitHub, instala e reinicia sozinho. A conversa e o pareamento continuam."),
+                tr("O computador baixa a versão nova do GitHub, instala e fecha o PhoneCóde. Depois é só abrir de novo no computador; a conversa e o pareamento continuam."),
                 color = Palette.Muted,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,

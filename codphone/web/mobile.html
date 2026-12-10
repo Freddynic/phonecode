@@ -364,7 +364,7 @@ html[data-theme="light"] .link-btn{color:#3956c9}
     <p id="agentState" class="muted" role="status"></p>
   </div>
   <div id="updateBlock" class="about-block"><strong>Atualizar o PhoneCóde</strong>
-    <p class="muted">O computador baixa a versão nova do GitHub, instala e reinicia sozinho. A conversa e o pareamento continuam.</p>
+    <p class="muted">O computador baixa a versão nova do GitHub, instala e fecha o PhoneCóde. Depois é só abrir de novo no computador; a conversa e o pareamento continuam.</p>
     <p id="updateState" class="muted" role="status"></p>
     <button id="updateCheck" class="small-btn" type="button">Procurar atualização</button>
     <button id="updateApply" class="small-btn" type="button" hidden>Atualizar agora</button>
@@ -1967,16 +1967,17 @@ if (window.PhoneCodeApp) { const tip = $("installTip"); if (tip) tip.hidden = tr
     try {
       await api("/api/admin/update", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "apply" }) });
     } catch (error) { say(error.message); apply.disabled = false; check.disabled = false; return; }
-    let restarting = false;
-    for (let i = 0; i < 150; i += 1) {
+    // Depois de instalar, o PhoneCóde fecha por completo no computador; o usuário abre de novo lá.
+    const closed = "Atualizado. O PhoneCóde fechou no computador; abra de novo lá para usar a versão nova.";
+    for (let i = 0; i < 300; i += 1) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       try {
         const data = await api("/api/admin/update");
         if (data.phase === "error") { say(data.message); break; }
-        if (restarting || data.phase === "idle") { say("Pronto: o PhoneCóde foi atualizado."); setTimeout(() => location.reload(), 1500); return; }
+        if (data.phase === "closing") { say(closed); return; }
         say(data.message || "Atualizando…");
       } catch (error) {
-        restarting = true; say("Reiniciando o PhoneCóde no computador…");
+        say(closed); return;
       }
     }
     apply.disabled = false; check.disabled = false;

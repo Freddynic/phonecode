@@ -1,6 +1,6 @@
 # Política de Privacidade — PhoneCóde
 
-Revisão de 7 de dezembro de 2026 (versão 0.14.0). Titular do projeto: V.IsaacFreddy. Esta política descreve o que
+Revisão de 7 de dezembro de 2026 (versão 0.14.1). Titular do projeto: V.IsaacFreddy. Esta política descreve o que
 o código desta versão faz. Ela foi escrita em linguagem simples e **não passou por revisão de advogado**.
 
 ## 1. Resumo
